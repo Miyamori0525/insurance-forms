@@ -171,6 +171,12 @@
   .hint { display:flex; gap:7px; font-size:12.5px; color:var(--muted); margin:12px 4px 0; line-height:1.6; }
   .hint svg.i { width:15px; height:15px; margin-top:2px; }
   .fav-h .num { color:var(--star); border-color:var(--star); }
+  .cq { position:relative; display:block; margin:0 0 12px; }
+  .cq svg.i { position:absolute; left:12px; top:50%; transform:translateY(-50%); width:17px; height:17px; color:var(--muted); }
+  .cq input { width:100%; font-size:16px; padding:10px 12px 10px 37px; border:1px solid var(--line-2); border-radius:11px; outline:none;
+              background:var(--paper); color:var(--ink); }
+  .cq input:focus { border-color:var(--gold); }
+  #ch { margin:-2px 4px 12px; }
   .empty { text-align:center; color:var(--muted); padding:48px 0; }
   .ph { display:none; }
   @media (prefers-reduced-motion: no-preference) {
@@ -285,6 +291,7 @@ const SVC_IC = {
   "保費繳付": '<rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3 10h18M7 14.8h3.5"/>',
   "保單貸款": '<path d="M3.5 9.3 12 4.3l8.5 5"/><path d="M5.5 10v7M9.8 10v7M14.2 10v7M18.5 10v7M3.5 20h17"/>',
   "更改保單持有人": '<circle cx="8" cy="8" r="3"/><path d="M3 18.5a5 5 0 0 1 10 0"/><path d="M15 8h6m-2-2 2 2-2 2M21 15h-6m2-2-2 2 2 2"/>',
+  "理賠": '<path d="M12 3.5 5 6.3v5.4c0 4.4 2.9 7.5 7 9.3 4.1-1.8 7-4.9 7-9.3V6.3z"/><path d="M12 8.8v6M9 11.8h6"/>',
   "保單復效": '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/><path d="M12 8.5v3.8l2.6 1.6"/>',
 };
 const svcIcon = n => svg(SVC_IC[n] || '<circle cx="12" cy="12" r="7"/>');
@@ -359,6 +366,45 @@ const splitName = n => { const m = String(n).match(/^(.*?)\s+([A-Za-z].*)$/); re
 const LOGO_V = 2;
 const hueOf = s => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
 
+// 「理賠」：直接列出該公司官網「賠償」分類的全部表格（每天跟著官網更新），可再用關鍵字縮小範圍
+const CLAIM = "理賠", SHARE_MAX = 20;
+let claimQ = "";
+// 各家用字不同：例如友邦叫「醫療賠償」、其他家叫「住院索償」
+const CLAIM_SYN = { "住院": ["住院", "醫療"], "醫療": ["醫療", "住院"], "身故": ["身故", "死亡"], "死亡": ["死亡", "身故"],
+  "癌症": ["癌"], "危疾": ["危疾", "嚴重疾病"], "嚴重疾病": ["嚴重疾病", "危疾"],
+  "理賠": ["理賠", "索償", "賠償", "索賠"], "索償": ["理賠", "索償", "賠償", "索賠"], "賠償": ["理賠", "索償", "賠償", "索賠"] };
+function svcItems() {
+  const byId = Object.fromEntries(DATA.forms.map(f => [f.id, f]));
+  if (svcName === CLAIM) {
+    const w = norm(claimQ.trim()).split(/\s+/).filter(Boolean);
+    const alt = x => CLAIM_SYN[x] || [x];
+    const main = f => /申請|索償|賠償|索賠/.test(f.title) ? 0 : 1;   // 主要的申請表排前面，醫生報告等附件排後面
+    return DATA.forms.filter(f => f.company === svcCo && f.category === "賠償")
+      .filter(f => w.every(x => alt(x).some(y => norm(f.title).includes(norm(y)))))
+      .map((f, i) => [f, i]).sort((a, b) => main(a[0]) - main(b[0]) || a[1] - b[1]).map(([f]) => [f.id, "ok", ""]);
+  }
+  return ((SVC.map[svcCo] || {})[svcName] || []).filter(([id]) => byId[id]);
+}
+function itemsHtml(items) {
+  const byId = Object.fromEntries(DATA.forms.map(f => [f.id, f]));
+  let html = "";
+  for (const [id, st, note] of items) {
+    const f = byId[id];
+    const flag = st === "check" ? '<span class="chk">待確認</span>' : "";
+    const tip = [note, st === "check" ? "是否需要此表格，請向保險公司確認" : ""].filter(Boolean).join("；");
+    html += card(f, "", tip ? `<div class="note">${esc(tip)}</div>` : "", flag);
+  }
+  return html;
+}
+function shareBtn(items) {
+  if (!items.length) return "";
+  if (svcName === CLAIM && items.length > SHARE_MAX) return "";
+  return `<button class="btn gold" data-shareall>${IC.send}分享全部・${items.length} 份</button>`;
+}
+function claimHint(n) {
+  return n > SHARE_MAX ? `共 ${n} 份，可用上面的搜尋縮小範圍（例如：住院、身故、危疾），${SHARE_MAX} 份以內就能一次分享全部。` : "";
+}
+
 // 依服務查找：選公司 → 選服務 → 顯示表格
 function renderSvc() {
   const byId = Object.fromEntries(DATA.forms.map(f => [f.id, f]));
@@ -384,16 +430,17 @@ function renderSvc() {
         <p>請在左邊選擇保險公司和服務，<br>需要的表格會顯示在這裡</p></div>`;
   }
   if (svcCo && svcName) {
-    const items = ((SVC.map[svcCo] || {})[svcName] || []).filter(([id]) => byId[id]);
+    const items = svcItems(), claim = svcName === CLAIM;
     html += `<div class="step res-h"><span class="res-t"><span class="num">3</span><span>${esc(coName(svcCo))}・${esc(svcName)}</span></span>` +
-      (items.length ? `<button class="btn gold" data-shareall>${IC.send}分享全部・${items.length} 份</button>` : "") + `</div>`;
-    if (!items.length) html += `<div class="none">${IC.phone}${NO_FORM}</div>`;
-    for (const [id, st, note] of items) {
-      const f = byId[id];
-      const flag = st === "check" ? '<span class="chk">待確認</span>' : "";
-      const tip = [note, st === "check" ? "是否需要此表格，請向保險公司確認" : ""].filter(Boolean).join("；");
-      html += card(f, "", tip ? `<div class="note">${esc(tip)}</div>` : "", flag);
+      `<span id="sa">${shareBtn(items)}</span></div>`;
+    if (claim) {
+      const total = DATA.forms.filter(f => f.company === svcCo && f.category === "賠償").length;
+      if (total > 8) html += `<label class="cq"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>` +
+        `<input id="cq" type="search" placeholder="在 ${total} 份理賠表格中搜尋，例如：住院、身故、危疾" value="${esc(claimQ)}" autocomplete="off" aria-label="搜尋理賠表格"></label>`;
+      html += `<div class="hint" id="ch" ${claimHint(items.length) ? "" : "hidden"}>${IC.info}<span>${claimHint(items.length)}</span></div>`;
     }
+    if (!items.length) html += claim && claimQ.trim() ? `<div class="none">${IC.phone}找不到符合的理賠表格，換個關鍵字試試</div>` : `<div class="none">${IC.phone}${NO_FORM}</div>`;
+    html += `<div id="si">${itemsHtml(items)}</div>`;
     if (items.length) html += `<div class="hint">${IC.info}<span>標示「待確認」的表格不一定需要，提交前請向保險公司或官網確認。表格以官網最新版本為準。</span></div>`;
   }
   $("svc").innerHTML = html + `</div></div>`;
@@ -445,9 +492,9 @@ function shareOne(id) {
 function shareAll() {
   const byId = Object.fromEntries(DATA.forms.map(f => [f.id, f]));
   const coName = ((DATA.sources || []).find(s => s.company === svcCo) || {}).name || svcCo;
-  const items = ((SVC.map[svcCo] || {})[svcName] || []).filter(([id]) => byId[id]);
+  const items = svcItems();
   const lines = items.map(([id, st], i) => `${i + 1}. ${byId[id].title}${st === "check" ? "（如適用）" : ""}\n${byId[id].url}`);
-  shareText(`${coName} ${svcName}`, `${coName}・${svcName} 需要的表格：\n\n${lines.join("\n\n")}`);
+  shareText(`${coName} ${svcName}`, `${coName}・${svcName}${svcName === CLAIM && claimQ.trim() ? "（" + claimQ.trim() + "）" : ""} 需要的表格：\n\n${lines.join("\n\n")}`);
 }
 let toastT;
 function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 1800); }
@@ -462,12 +509,22 @@ document.addEventListener("click", e => {
   if (fv) { toggleFav(fv.dataset.fav); if (view === "svc") renderSvc(); else render(); }
   const t = e.target.closest("[data-view]"), sc = e.target.closest("[data-svcco]"), sv = e.target.closest("[data-svc]");
   if (t) setView(t.dataset.view);
+  if (sc || sv) claimQ = "";
   if (sc) { svcCo = sc.dataset.svcco; store.set("svcCo", svcCo); renderSvc(); }
   if (sv) {
     svcName = sv.dataset.svc; store.set("svcName", svcName); renderSvc();
     const step = [...document.querySelectorAll(".step")].pop();
     if (step && innerWidth < 900) step.scrollIntoView({ behavior: "smooth", block: "start" });
   }
+});
+document.addEventListener("input", e => {
+  if (e.target.id !== "cq") return;
+  claimQ = e.target.value;
+  const items = svcItems(), h = claimHint(items.length);
+  $("sa").innerHTML = shareBtn(items);
+  $("ch").hidden = !h; $("ch").querySelector("span").textContent = h;
+  const none = document.querySelector(".svc-right .none"); if (none) none.remove();
+  $("si").innerHTML = items.length ? itemsHtml(items) : `<div class="none">${IC.phone}找不到符合的理賠表格，換個關鍵字試試</div>`;
 });
 $("q").addEventListener("input", () => { if (view !== "all" && $("q").value.trim()) setView("all"); else render(); });
 const fixBar = () => document.documentElement.style.setProperty("--hh", $("hd").offsetHeight + "px");
