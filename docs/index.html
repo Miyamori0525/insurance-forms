@@ -193,7 +193,7 @@
   /* ===== 電腦版（螢幕寬度 900px 以上） ===== */
   @media (min-width: 900px) {
     header { padding:16px max(28px, calc((100vw - 1160px) / 2)); }
-    .hd-in { display:grid; grid-template-columns:auto 1fr 330px auto; gap:20px; align-items:center; }
+    .hd-in { display:grid; grid-template-columns:auto minmax(200px, 1fr) auto auto; gap:20px; align-items:center; }
     .theme { position:static; }
     .brand { margin:0; }
     .logo { width:38px; height:38px; }
@@ -246,6 +246,29 @@
   @media (min-width: 600px) { .lg-links { grid-template-columns:1fr 1fr; } }
   @media (min-width: 900px) { .lg { padding:22px 24px; } }
 
+  /* ===== 常見問題 ===== */
+  .fq-cats { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px; }
+  .qa { background:var(--paper); border:1px solid var(--line); border-radius:14px; margin-bottom:8px; box-shadow:var(--shadow); }
+  .qa summary { list-style:none; cursor:pointer; padding:13px 14px; display:flex; gap:10px; align-items:flex-start; font-size:15.5px; line-height:1.45; font-weight:500; }
+  .qa summary::-webkit-details-marker { display:none; }
+  .qa summary .qm { flex:0 0 auto; width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:700;
+                    color:var(--gold); border:1.5px solid var(--gold); background:var(--gold-soft); margin-top:1px; }
+  .qa summary .qt { flex:1; min-width:0; }
+  .qa summary .chev { flex:0 0 auto; width:18px; height:18px; color:var(--muted); transition:transform .15s; margin-top:2px; }
+  .qa[open] summary .chev { transform:rotate(180deg); }
+  .qa[open] { border-color:var(--line-2); }
+  .qa .ans { padding:0 14px 13px 46px; font-size:14.5px; line-height:1.65; color:var(--ink-2); }
+  .qa .ans-f { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-top:10px; }
+  .qa .ans-f a.src { font-size:12.5px; color:var(--muted); text-decoration:none; display:inline-flex; align-items:center; gap:4px; }
+  .qa .ans-f a.src:hover { color:var(--gold); }
+  .qa .ans-f a.src svg.i { width:13px; height:13px; }
+  .qa .ans-f .btn { padding:6px 11px; font-size:13px; }
+  .fq-src { font-size:12.5px; color:var(--ink-2); margin:0 0 12px; line-height:1.5; padding-left:9px; border-left:2px solid var(--gold-2); }
+  .tab { white-space:nowrap; }
+  @media (min-width: 900px) { .tab { padding:8px 12px; } h1, .tagline { white-space:nowrap; } }
+  @media (min-width: 900px) and (max-width: 1150px) { .tab svg.i { display:none; } .tab { padding:8px 10px; } }
+  @media (max-width: 480px) { .tab svg.i { display:none; } .tab { font-size:13.5px; } }
+
   #toast { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 28px); transform:translate(-50%, 8px); background:rgba(20,36,58,.94);
            color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; opacity:0; transition:opacity .2s, transform .2s; pointer-events:none;
            box-shadow:0 8px 24px rgba(0,0,0,.2); z-index:9; white-space:nowrap; }
@@ -270,6 +293,7 @@
     <button class="tab on" data-view="svc"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>依服務查找</button>
     <button class="tab" data-view="all"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/></svg>全部表格</button>
     <button class="tab" data-view="login"><svg class="i" viewBox="0 0 24 24"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.2"/><path d="M10.5 17.8h3"/><circle cx="12" cy="10" r="2.3"/></svg>客戶登入</button>
+    <button class="tab" data-view="faq"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.7M12 17h.01"/></svg>常見問題</button>
   </div>
   <button class="theme" id="theme" type="button"></button>
 </div></header>
@@ -278,6 +302,7 @@
   <div id="warn"></div>
   <div id="svc"></div>
   <div id="login" hidden></div>
+  <div id="faq" hidden></div>
   <div class="meta" id="meta">載入中…</div>
   <div id="list"></div>
   <div class="checked" id="checked" hidden></div>
@@ -510,15 +535,55 @@ function shareLogin() {
   shareText(`${coName} 客戶登入`, parts.join("\n\n"));
 }
 
+// 常見問題：選公司 → 按類別看官方常見問題（資料在 faq.json，人手更新）
+let FAQ = { companies: {}, cats: [] }, faqCo = null, faqCat = "全部";
+function renderFaq() {
+  const coName = c => ((DATA.sources || []).find(s => s.company === c) || {}).name || c;
+  const cos = Object.keys(FAQ.companies);
+  let html = `<div class="svc-wrap"><div class="svc-left"><div class="step"><span class="num">1</span>選擇保險公司</div><div class="grid">` +
+    cos.map(c => {
+      const [zh, en] = splitName(coName(c));
+      return `<button class="pick ${c === faqCo ? "on" : ""}" data-faqco="${esc(c)}"><span class="mono" style="--h:${hueOf(c)}">${esc([...zh][0] || "")}<img src="logos/${esc(c)}.png?v=${LOGO_V}" alt="" onerror="this.remove()"></span>` +
+        `<span class="nm"><b>${esc(zh)}</b><small>${esc(en)}</small></span></button>`;
+    }).join("") + `</div></div><div class="svc-right">`;
+  const F = FAQ.companies[faqCo];
+  if (!F) {
+    html += `<div class="ph"><div class="ph-steps">
+        <div><span class="ico">${IC.building}</span>選公司</div><span class="ph-arrow">${IC.arrow}</span>
+        <div><span class="ico">${IC.info}</span>看問題</div><span class="ph-arrow">${IC.arrow}</span>
+        <div><span class="ico">${IC.send}</span>分享給客戶</div></div>
+        <p>請在左邊選擇保險公司，<br>官網上的常見問題會顯示在這裡</p></div>`;
+  } else {
+    const cats = (FAQ.cats || []).filter(c => F.items.some(i => i.cat === c));
+    if (faqCat !== "全部" && !cats.includes(faqCat)) faqCat = "全部";
+    const items = F.items.filter(i => faqCat === "全部" || i.cat === faqCat);
+    html += `<div class="step res-h"><span class="res-t"><span class="num">2</span><span>${esc(coName(faqCo))}・常見問題</span></span>` +
+      (F.hotline ? `<a class="btn" href="tel:${esc(F.hotline.replace(/\s/g, ""))}">${IC.phone}${esc(F.hotline)}</a>` : "") + `</div>` +
+      (F.src ? `<div class="fq-src">${esc(F.src)}</div>` : "") +
+      `<div class="fq-cats">${["全部", ...cats].map(c => `<button class="chip ${c === faqCat ? "on" : ""}" data-faqcat="${esc(c)}">${esc(c)}</button>`).join("")}</div>` +
+      items.map(i => `<details class="qa"><summary><span class="qm">問</span><span class="qt">${esc(i.q)}</span>${svg('<path d="m6 9 6 6 6-6"/>').replace('class="i"', 'class="i chev"')}</summary>` +
+        `<div class="ans">${esc(i.a)}<div class="ans-f"><a class="src" href="${esc(i.url)}" target="_blank" rel="noopener">官方來源 ${IC.arrow}</a>` +
+        `<button class="btn" data-shareq="${F.items.indexOf(i)}">${IC.send}分享</button></div></div></details>`).join("") +
+      `<div class="hint">${IC.info}<span>${esc(FAQ.note || "")}${FAQ.checked ? `（整理日期：${esc(FAQ.checked)}）` : ""}</span></div>`;
+  }
+  $("faq").innerHTML = html + `</div></div>`;
+}
+function shareQ(n) {
+  const F = FAQ.companies[faqCo], i = F && F.items[n]; if (!i) return;
+  const coName = ((DATA.sources || []).find(s => s.company === faqCo) || {}).name || faqCo;
+  shareText(i.q, `${coName}｜${i.q}\n${i.a}\n\n官方資料：\n${i.url}`);
+}
+
 function setView(v) {
   view = v;
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.view === v));
   $("bar").hidden = v !== "all";
   $("svc").hidden = v !== "svc";
   $("login").hidden = v !== "login";
+  $("faq").hidden = v !== "faq";
   $("meta").hidden = $("list").hidden = v !== "all";
   fixBar();
-  if (v === "svc") renderSvc(); else if (v === "login") renderLogin(); else { renderBar(); render(); }
+  if (v === "svc") renderSvc(); else if (v === "login") renderLogin(); else if (v === "faq") renderFaq(); else { renderBar(); render(); }
 }
 
 function render() {
@@ -581,6 +646,16 @@ document.addEventListener("click", e => {
     if (step && innerWidth < 900) step.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   if (e.target.closest("[data-sharelogin]")) shareLogin();
+  const fc = e.target.closest("[data-faqco]");
+  if (fc) {
+    faqCo = fc.dataset.faqco; faqCat = "全部"; store.set("faqCo", faqCo); renderFaq();
+    const step = [...document.querySelectorAll("#faq .step")].pop();
+    if (step && innerWidth < 900) step.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  const fk = e.target.closest("[data-faqcat]");
+  if (fk) { faqCat = fk.dataset.faqcat; renderFaq(); }
+  const sq = e.target.closest("[data-shareq]");
+  if (sq) shareQ(+sq.dataset.shareq);
   if (sc || sv) claimQ = "";
   if (sc) { svcCo = sc.dataset.svcco; store.set("svcCo", svcCo); renderSvc(); }
   if (sv) {
@@ -611,9 +686,11 @@ addEventListener("scroll", () => {
 Promise.all([
   fetch("forms.json", { cache: "no-store" }).then(r => r.json()),
   fetch("services.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({ services: [], map: {} })),
-  fetch("login.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({ companies: {} }))
-]).then(([d, sv, lg]) => {
-  DATA = d; SVC = sv; LOGIN = lg;
+  fetch("login.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({ companies: {} })),
+  fetch("faq.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({ companies: {}, cats: [] }))
+]).then(([d, sv, lg, fq]) => {
+  DATA = d; SVC = sv; LOGIN = lg; FAQ = fq;
+  faqCo = FAQ.companies[store.get("faqCo")] ? store.get("faqCo") : null;
   loginCo = LOGIN.companies[store.get("loginCo")] ? store.get("loginCo") : null;
   svcCo = SVC.map[store.get("svcCo")] ? store.get("svcCo") : null;
   svcName = svcCo && SVC.services.includes(store.get("svcName")) ? store.get("svcName") : null;

@@ -1,0 +1,119 @@
+{
+  "checked": "2026-11-30",
+  "note": "答案摘錄自各保險公司官網（人手整理，不會每日自動更新），只供參考，一切以保單條款及官網最新內容為準。",
+  "cats": ["保費繳付", "保單服務", "受益人", "理賠", "退保／提取", "保單貸款", "保單復效", "冷靜期"],
+  "companies": {
+    "AIA": {
+      "hotline": "2232 8888",
+      "items": [
+        { "cat": "保單復效", "q": "申請保單復效有否時間限制？", "a": "必須由欠交保費到期日起計五年內遞交復效申請。", "url": "https://www.aia.com.hk/zh-hk/customer-corner/my-policy-assistant/faq.html" },
+        { "cat": "保單復效", "q": "我能否於保單期滿後申請復效？", "a": "不能，所有期滿保單均不能申請復效。", "url": "https://www.aia.com.hk/zh-hk/customer-corner/my-policy-assistant/faq.html" },
+        { "cat": "保單復效", "q": "我能否於辦妥退保後申請保單復效？", "a": "可以，但公司或會要求驗身，所有費用由投保人自付。", "url": "https://www.aia.com.hk/zh-hk/customer-corner/my-policy-assistant/faq.html" },
+        { "cat": "保單復效", "q": "保單復效後，保障內容是否維持不變？", "a": "復效時會按當時身體狀況重新核保，須如實申報；「不得主張異議條款」、「自殺條款」及「等候期」（如適用）會由復效日起重新計算。", "url": "https://www.aia.com.hk/zh-hk/customer-corner/my-policy-assistant/faq.html" },
+        { "cat": "退保／提取", "q": "什麼是既有現金價值選擇？", "a": "保單已累積現金價值而打算停止供款時，可選擇現金退保、延期定期保險或減額付清保險其中一項。", "url": "https://www.aia.com.hk/zh-hk/customer-corner/my-policy-assistant/faq.html" },
+        { "cat": "保費繳付", "q": "什麼是自動貸款？", "a": "三十一天寬限期過後仍未繳保費，而保單現金價值足夠時，該期保費會以貸款形式墊付（最多一年），利息逐日計算直至還清。", "url": "https://www.aia.com.hk/zh-hk/customer-corner/my-policy-assistant/faq.html" },
+        { "cat": "受益人", "q": "我能否更改保單受益人？", "a": "除非另有註明或受保單限制，保單持有人可以書面或填寫更改保單申請表通知公司辦理。", "url": "https://www.aia.com.hk/zh-hk/customer-corner/my-policy-assistant/faq.html" },
+        { "cat": "保費繳付", "q": "申請自動轉賬需時多久？", "a": "以信用卡申請一般需時約一個月，以銀行戶口申請則需時三個月。", "url": "https://www.aia.com.hk/zh-hk/customer-corner/my-policy-assistant/faq.html" },
+        { "cat": "保費繳付", "q": "我能否用自動轉賬繳交保費？", "a": "可以自動轉賬繳交月供保費，但保費不能少於美金15.00或同值港幣金額。", "url": "https://www.aia.com.hk/zh-hk/customer-corner/my-policy-assistant/faq.html" },
+        { "cat": "理賠", "q": "我能否於保單繕發後即時享用住院保險保障？", "a": "意外住院即時受保；疾病住院設三十天等候期。扁桃腺、腺樣增殖體、疝氣、女性生殖器官等疾病的治療或手術，等候期為一百二十天。", "url": "https://www.aia.com.hk/zh-hk/customer-corner/my-policy-assistant/faq.html" },
+        { "cat": "理賠", "q": "受保人自殺能否獲得死亡賠償？", "a": "如受保人於繕發日或生效日（以較遲者為準）起計一年內自殺身亡，公司只退還所有已繳保費（不包括利息）。", "url": "https://www.aia.com.hk/zh-hk/customer-corner/my-policy-assistant/faq.html" }
+      ]
+    },
+    "CTF": {
+      "hotline": "2866 8898",
+      "items": [
+        { "cat": "保費繳付", "q": "可否取消已生效的保費假期？", "a": "可遞交指定表格及直接付款授權書（銀行或信用卡），並繳交續期保費，即可取消保費假期及恢復供款。表格可經理財顧問轉交，或郵寄至九龍觀塘海濱道123號綠景NEO大廈7樓。", "url": "https://www.ctflife.com.hk/tc/support/mcvcorner" },
+        { "cat": "保費繳付", "q": "可否提前繳交續期保費？", "a": "可遞交指定表格申請，存款會用作繳付到期保費。", "url": "https://www.ctflife.com.hk/tc/support/mcvcorner" },
+        { "cat": "保單服務", "q": "保單貨幣可否由美元改成人民幣？", "a": "指定產品於指定保單週年日起可申請保單貨幣轉換，詳情向理財顧問查詢。", "url": "https://www.ctflife.com.hk/tc/support/mcvcorner" },
+        { "cat": "保單服務", "q": "如何查詢保費金額？", "a": "可於「周大福人壽」流動應用程式查閱保單狀況及保費金額。", "url": "https://www.ctflife.com.hk/tc/support/mcvcorner" },
+        { "cat": "保單服務", "q": "如何更改受保人？", "a": "指定產品可申請更改受保人，詳情向理財顧問查詢。", "url": "https://www.ctflife.com.hk/tc/support/mcvcorner" },
+        { "cat": "理賠", "q": "理賠結果需要多久？", "a": "一般個案會在收到申請後10個工作天內通知賠償結果或進度；實際時間視乎個案複雜性及資料是否齊全。", "url": "https://www.ctflife.com.hk/tc/support/claims-support/faq" },
+        { "cat": "理賠", "q": "不同意賠償結果，如何申請覆核？", "a": "可電郵至 ctflife.csc@ctflife.com.hk，或郵寄至九龍觀塘海濱道123號綠景NEO大廈7樓理賠部；一般於10至15個工作天內回覆。", "url": "https://www.ctflife.com.hk/tc/support/claims-support/faq" },
+        { "cat": "理賠", "q": "身故索償要準備甚麼文件？", "a": "包括死亡證正本、受保人／受益人／索償人身份證明文件核證副本、關係證明副本、保單正本（或遺失保單聲明書）及受益人3個月內住址證明。保單年期少於2年須另交死亡索償醫療報告。", "url": "https://www.ctflife.com.hk/tc/support/claims-support/faq" }
+      ]
+    },
+    "PRU": {
+      "hotline": "2281 1333",
+      "items": [
+        { "cat": "理賠", "q": "我應該什麼時候提出住院理賠？", "a": "必須在出院之日起 90 天內提出理賠。", "url": "https://www.prudential.com.hk/tc/claims-and-services/" },
+        { "cat": "理賠", "q": "必須由醫生填寫理賠申請書第二部分嗎？", "a": "是，須由主診醫生填寫，費用由客戶支付。如能提交足夠證明（例如載有最終診斷的醫管局出院紙），公司可酌情豁免。", "url": "https://www.prudential.com.hk/tc/claims-and-services/" },
+        { "cat": "理賠", "q": "我可以取回醫療費用收據嗎？", "a": "可以。填妥「醫療費用收據核實副本申請書」，連同理賠申請書及收據正本一併遞交。中國內地客戶只能申請退回國內醫療收據正本。", "url": "https://www.prudential.com.hk/tc/claims-and-services/" },
+        { "cat": "理賠", "q": "在海外住院可以申請理賠嗎？", "a": "可以，提供所有相關文件及理賠申請書即可處理。", "url": "https://www.prudential.com.hk/tc/claims-and-services/" },
+        { "cat": "退保／提取", "q": "怎樣申請退保？", "a": "可聯絡理財顧問、親臨客戶服務中心，或郵寄已簽署的更改保單／提款申請表正本連身份證明文件副本。退保前可考慮減低保額、保單貸款、轉為清繳保單或申請保費緩繳期等選擇。", "url": "https://www.prudential.com.hk/tc/claims-and-services/policy-payment/manage-your-policy/all-policy-services/" },
+        { "cat": "保單復效", "q": "如何申請復保？", "a": "填寫「更改保單申請表（附健康狀況問卷）」交回公司。保費逾期三個月以上會收取利息；如自動轉賬已失效，須一併遞交直接付款授權書。公司可能要求自費驗身。", "url": "https://www.prudential.com.hk/tc/claims-and-services/policy-payment/manage-your-policy/all-policy-services/" },
+        { "cat": "保單貸款", "q": "保單貸款的最高借貸額為多少？", "a": "為保單現金淨值的80%或90%（視產品而定）。", "url": "https://www.prudential.com.hk/tc/claims-and-services/policy-payment/manage-your-policy/all-policy-services/" },
+        { "cat": "保單貸款", "q": "保單貸款及自動保費貸款收取利息嗎？", "a": "會，現時年息率為8厘，公司會按時修訂。", "url": "https://www.prudential.com.hk/tc/claims-and-services/policy-payment/manage-your-policy/all-policy-services/" },
+        { "cat": "保單貸款", "q": "我如何最快地獲得貸款金額？", "a": "經 myPrudential 申請保單貸款並選擇「轉數快」收款，一般在貸款審批後約15分鐘內收到。", "url": "https://www.prudential.com.hk/tc/claims-and-services/policy-payment/manage-your-policy/all-policy-services/" },
+        { "cat": "保單貸款", "q": "我如何償還保單貸款？", "a": "可透過中銀香港存支票機、銀通櫃員機、網上銀行繳費或親臨客戶服務中心還款。以支票還款須在背面註明保單號碼及「清還貸款」。", "url": "https://www.prudential.com.hk/tc/claims-and-services/policy-payment/manage-your-policy/all-policy-services/" },
+        { "cat": "保費繳付", "q": "「保費儲蓄戶口」的利率是多少？", "a": "美元及港元保單均為年息0.50%，如有更改恕不另行通知。", "url": "https://www.prudential.com.hk/tc/claims-and-services/policy-payment/manage-your-policy/all-policy-services/" }
+      ]
+    },
+    "MANULIFE": {
+      "hotline": "2108 1188",
+      "items": [
+        { "cat": "理賠", "q": "處理索償一般需時多久？", "a": "收齊所需文件後，一般會在5至10個工作天交代理賠結果或進度；實際時間視乎索償類別、提交方式及個案複雜程度。", "url": "https://www.manulife.com.hk/zh-hk/individual/services/file-a-claim/faq.html" },
+        { "cat": "理賠", "q": "誰人合資格為受保人提出索償？", "a": "住院、意外、危疾／女性保障、傷殘／豁免保費索償可由保單持有人或受保人提出；身故索償由受益人提出。", "url": "https://www.manulife.com.hk/zh-hk/individual/services/file-a-claim/faq.html" },
+        { "cat": "理賠", "q": "提出索償時，需要遞交文件正本嗎？", "a": "除醫院收據和索償表格外，不建議遞交文件正本。已遞交的表格恕不發還，請先保留副本。", "url": "https://www.manulife.com.hk/zh-hk/individual/services/file-a-claim/faq.html" },
+        { "cat": "理賠", "q": "已獲其他保險公司賠償，需要遞交額外文件嗎？", "a": "住院或意外索償需遞交該保險公司發出的收據核實副本（或正本）及理賠明細表副本；危疾、傷殘、身故索償則按一般程序。", "url": "https://www.manulife.com.hk/zh-hk/individual/services/file-a-claim/faq.html" },
+        { "cat": "理賠", "q": "我可怎樣得知索償進度？", "a": "登入宏利香港網站，選「索償及服務」>「查看我的索償」查閱，或經短訊通知。身故索償可向保險顧問或熱線查詢。", "url": "https://www.manulife.com.hk/zh-hk/individual/services/file-a-claim/faq.html" },
+        { "cat": "理賠", "q": "危疾／女性保障索償是否可在診斷的任何階段提出？", "a": "收到確診證明後便可以提出。", "url": "https://www.manulife.com.hk/zh-hk/individual/services/file-a-claim/faq.html" },
+        { "cat": "理賠", "q": "保單的病房級別是否與醫院的病房類別相同？", "a": "醫院的病房分類可能與保單條款的定義不同；如有疑問，請在住院前向宏利查詢。", "url": "https://www.manulife.com.hk/zh-hk/individual/services/file-a-claim/faq.html" },
+        { "cat": "退保／提取", "q": "處理退保申請需時多久？", "a": "通常6個工作日內處理，之後數天內收到款項（視乎付款方式）。如選擇在下一個保單週年日退保，須在週年日前不超過六十日內遞交；簽署後30日內提交。", "url": "https://www.manulife.com.hk/zh-hk/individual/services/manage-your-account/surrendering-your-policy.html" },
+        { "cat": "退保／提取", "q": "退保款項如何收取？", "a": "可直接存入本人銀行戶口（每張保單上限300,000港元／37,500美元），或以支票經保險顧問轉交或寄往通訊地址。超過1,000,000港元的支票會由顧問轉交或以掛號郵寄。", "url": "https://www.manulife.com.hk/zh-hk/individual/services/manage-your-account/surrendering-your-policy.html" },
+        { "cat": "退保／提取", "q": "投資相連壽險保單可以用同一方法退保嗎？", "a": "不可以，投資相連壽險計劃保單持有人須聯絡保險顧問了解退保詳情。", "url": "https://www.manulife.com.hk/zh-hk/individual/services/manage-your-account/surrendering-your-policy.html" }
+      ]
+    },
+    "GENERALI": {
+      "hotline": "3187 6187",
+      "src": "忠意官網沒有問答形式的常見問題頁，以下整理自官網索償及繳費說明。",
+      "items": [
+        { "cat": "保費繳付", "q": "誰可以繳交保費？", "a": "只接受保單持有人、受保人或受益人付款。付款超過50,000美元／400,000港元（或指定儲蓄計劃），須提供顯示付款人姓名的扣賬戶口證明。", "url": "https://www.generali.com.hk/ZH_HK/claims_and_support/payment_method" },
+        { "cat": "保費繳付", "q": "用繳費靈交保費，商戶編號是甚麼？", "a": "保單號碼以87或28開頭：商戶編號「6613」；以83、CLS/ELS/PIM或000開頭：「6360」，並選「1」繳交保費。", "url": "https://www.generali.com.hk/ZH_HK/claims_and_support/payment_method" },
+        { "cat": "保費繳付", "q": "轉數快或銀行轉賬後要做甚麼？", "a": "須把付款成功頁面截圖（或入數紙），寫上保單號碼及保單持有人／受保人姓名，電郵或郵寄（香港太古城英皇道1111號21樓）給忠意確認。", "url": "https://www.generali.com.hk/ZH_HK/claims_and_support/payment_method" },
+        { "cat": "理賠", "q": "危疾索償要準備甚麼文件？", "a": "危疾賠償申請表第一及第二部份（第二部份按病類選用，由醫生填寫，費用由索償人支付）、身份證明文件、醫療／檢驗報告及病理化驗報告。非中英文文件須附核實翻譯。", "url": "https://www.generali.com.hk/ZH_HK/claims_and_support/individual/critical-illness" },
+        { "cat": "理賠", "q": "身故索償要準備甚麼文件？", "a": "身故賠償申請表、死亡證正本、受保人及索償人身份證明正本、保單文件正本。多於一位受益人須各自填寫第一部份；無正本須交公證處核實副本。", "url": "https://www.generali.com.hk/ZH_HK/claims_and_support/individual/death-claim" },
+        { "cat": "理賠", "q": "個人醫療保障計劃索償有期限嗎？", "a": "門診須在診治日期後90日內、住院須在出院後90日內交回賠償部，並附正本單據及收條。", "url": "https://www.generali.com.hk/ZH_HK/claims_and_support/individual/individual-health-plan" }
+      ]
+    },
+    "HSBC": {
+      "hotline": "2583 8000",
+      "items": [
+        { "cat": "受益人", "q": "可以隨時於網上更新保單受益人嗎？", "a": "可以，經滙豐網上理財或HSBC HK App 24小時提交（系統維護期間除外）。路徑：「保險」> 選擇保單 >「受益人」。", "url": "https://www.hsbc.com.hk/zh-hk/help/faq/insurance/" },
+        { "cat": "受益人", "q": "為甚麼不能在網上更改受益人？", "a": "如保單有不可撤銷受益人、受讓人或慈善機構，便不能在網上更改，須提交表格及所需文件。部分計劃（例如人壽保障計劃、樂安居供樓保障計劃）亦不適用網上更改。", "url": "https://www.hsbc.com.hk/zh-hk/help/faq/insurance/" },
+        { "cat": "保單服務", "q": "如何更改保單的個人資料？", "a": "填妥「更改客戶資料」表格，經網上理財或App「上載文件」提交；或郵寄至香港九龍深旺道1號滙豐中心1座18樓，或交到任何滙豐分行。", "url": "https://www.hsbc.com.hk/zh-hk/help/faq/insurance/" },
+        { "cat": "保費繳付", "q": "如何繳交人壽保單保費？", "a": "可經滙豐自動櫃員機、網上理財、繳費靈、分行櫃位、支票／電匯或「獎賞錢」繳付。", "url": "https://www.hsbc.com.hk/zh-hk/help/faq/insurance/" },
+        { "cat": "冷靜期", "q": "改變主意可否取消保單？", "a": "可以。冷靜期為保單交付日或可領取保單通知日起21曆日（以較早者為準），期間取消可退回所有已繳款項；須經「文件上載」提交親筆簽署的取消申請表，並於冷靜期內寄達。", "url": "https://www.hsbc.com.hk/zh-hk/help/faq/insurance/" },
+        { "cat": "理賠", "q": "保單期滿及索償利益如何收取？", "a": "可選本地支票（保單貨幣或港元）、海外銀行匯票、直接存入扣保費的滙豐戶口，或匯款至全球任何銀行戶口。", "url": "https://www.hsbc.com.hk/zh-hk/help/faq/insurance/" }
+      ]
+    },
+    "FWD": {
+      "hotline": "3123 3123",
+      "items": [
+        { "cat": "理賠", "q": "賠償申請表該由誰人簽署？", "a": "所有索償申請表一律由保單持有人簽署，唯一例外是死亡賠償須由受益人申請。如持有人即受保人而無法簽署，近親可代簽，須在表格列明關係。", "url": "https://www.fwd.com.hk/zh/claims-details/medical-insurance/" },
+        { "cat": "理賠", "q": "在海外發生事故，可以在當地提交索償嗎？", "a": "可以透過郵遞方式提交，或致電 +852 3123 3123 查詢其他選項。", "url": "https://www.fwd.com.hk/zh/claims-details/medical-insurance/" },
+        { "cat": "理賠", "q": "醫療索償需要多久才有結果？", "a": "目標14個工作天內完成審核（一般7至14個工作日）；保單購買後2至3年內的早期索償需向醫管局索取記錄，約8至12週。獲批後10個工作天內支付。", "url": "https://www.fwd.com.hk/zh/claims-details/medical-insurance/" },
+        { "cat": "理賠", "q": "醫療收據需要交正本嗎？", "a": "收據金額超過港幣50,000元須遞交所有收據正本，其他文件只須在 eServices 上載副本。", "url": "https://www.fwd.com.hk/zh/claims-details/medical-insurance/" },
+        { "cat": "理賠", "q": "作出索償後，文件正本要保留多久？", "a": "請保留所有正本三個月（即使已收取賠償），以便核實或審計。", "url": "https://www.fwd.com.hk/zh/claims/" },
+        { "cat": "理賠", "q": "醫療索償按甚麼準則審批？", "a": "按「合理及慣常」收費與「醫療需要」原則審批。", "url": "https://www.fwd.com.hk/zh/claims/" },
+        { "cat": "保費繳付", "q": "一次過可以繳多少張保單的保費？", "a": "不接受以單一交易繳付超過三份保單的保費，否則款項或未能正確分配。", "url": "https://www.fwd.com.hk/zh/support/premiums-payments/" },
+        { "cat": "保費繳付", "q": "怎樣取得正式收據？", "a": "收妥保費後一星期內郵寄正式收據；自動轉賬或已登記電子通訊的客戶可在 FWD eServices 查看。", "url": "https://www.fwd.com.hk/zh/support/premiums-payments/" },
+        { "cat": "保單服務", "q": "如何更改地址、電話或電郵？", "a": "登入 FWD eServices（App、網上平台或微信公眾號），選擇「更新保單資料」。更改職業、吸煙習慣等須先聯絡理財顧問。", "url": "https://www.fwd.com.hk/zh/support/policy-management/" }
+      ]
+    },
+    "AXA": {
+      "hotline": "2802 2812",
+      "items": [
+        { "cat": "保費繳付", "q": "應該何時繳交保費？", "a": "請於保費到期日不少於3個工作天前繳交。寬限期後才繳付，公司保留接納與否的權利。", "url": "https://www.axa.com.hk/zh/payment-method" },
+        { "cat": "保費繳付", "q": "誰可以繳交保費？", "a": "保單持有人、受保人、受益人或其直系親屬；不接受第三者繳款，切勿以現金交給理財顧問或存入顧問戶口。", "url": "https://www.axa.com.hk/zh/payment-method" },
+        { "cat": "保費繳付", "q": "月繳保費可以怎樣付？", "a": "月繳保費須經銀行自動轉賬；未辦理的請聯絡理財顧問或致電 2802 2812。", "url": "https://www.axa.com.hk/zh/payment-method" },
+        { "cat": "保費繳付", "q": "可於 Emma by AXA 繳交部分保費嗎？", "a": "可以，以信用卡網上付款時可選擇繳付部分保費。", "url": "https://www.axa.com.hk/zh/emma-by-axa-faq" },
+        { "cat": "受益人", "q": "申請更改受益人需時多久？", "a": "5個工作天內完成。", "url": "https://www.axa.com.hk/zh/emma-by-axa-faq" },
+        { "cat": "保單服務", "q": "更改電話、電郵及通訊地址需時多久？", "a": "8個工作天內完成。", "url": "https://www.axa.com.hk/zh/emma-by-axa-faq" },
+        { "cat": "保單服務", "q": "基金投資分配／基金轉換需時多久？", "a": "基金投資分配七個工作天內完成；基金轉換兩至三星期內完成。", "url": "https://www.axa.com.hk/zh/emma-by-axa-faq" },
+        { "cat": "理賠", "q": "Emma by AXA 可以提交哪些個人人壽保單索償？", "a": "醫療（住院及住院前後門診）、意外、傷殘及保費豁免、危疾。每項人壽醫療索償申請上限為港幣十萬元。", "url": "https://www.axa.com.hk/zh/emma-by-axa-faq" },
+        { "cat": "理賠", "q": "如何查看已提交的索償記錄？", "a": "在 App「索償記錄」>「Emma索償紀錄」查看進度；批核後的報告一般7至14個工作天後才在「全部紀錄」顯示。", "url": "https://www.axa.com.hk/zh/emma-by-axa-faq" },
+        { "cat": "退保／提取", "q": "除了退保，還有甚麼選擇？", "a": "可考慮保費假期、提取紅利或現金價值、降低保障金額或只取消附加保單。退保可能令取回金額遠低於已繳保費，日後重新投保需重新核保。", "url": "https://www.axa.com.hk/zh/understanding-the-impact-of-surrendering-your-policy" }
+      ]
+    }
+  }
+}
