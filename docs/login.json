@@ -1,0 +1,163 @@
+{
+  "checked": "2026-11-30",
+  "note": "步驟摘錄自各保險公司官方教學（人手整理，不會每日自動更新）。官網改版時，以「官方教學」連結為準。",
+  "companies": {
+    "AIA": {
+      "platform": "AIA+ 手機應用程式",
+      "needs": ["手機號碼及電郵", "身份證明文件資料（用來尋找保單）"],
+      "steps": [
+        "下載 AIA+ 應用程式，在主頁點按「登入／登記」",
+        "點按「立即登記」，問是否 AIA 客戶時選「是」",
+        "輸入手機號碼及電郵，再輸入收到的一次性驗證碼（OTP）",
+        "建立密碼",
+        "提供個人資料，系統會找出並連結你的保單及賬戶",
+        "可按「啟用」開啟 Face ID／指紋，下次登入更快"
+      ],
+      "login": "已有舊 AIA EASY LOGIN 賬號：在主頁點按「登入／登記」，輸入登入賬號或手機號碼，再輸入一次性驗證碼。",
+      "forgot": "忘記登入賬號：按官方「忘記登入賬號」教學取回。",
+      "links": [
+        { "label": "官方教學：新用戶登記", "url": "https://www.aia.com.hk/zh-hk/help-and-support/aia-plus/guides-resources/user-guides-and-resources/login-and-registration/new-user-registration" },
+        { "label": "官方教學：舊用戶首次登入", "url": "https://www.aia.com.hk/zh-hk/help-and-support/aia-plus/guides-resources/user-guides-and-resources/login-and-registration/existing-customer-login" },
+        { "label": "官方教學：忘記登入賬號", "url": "https://www.aia.com.hk/zh-hk/help-and-support/aia-plus/guides-resources/user-guides-and-resources/login-and-registration/forgot-login-id" },
+        { "label": "下載 AIA+", "url": "https://www.aia.com.hk/aia-plus/mobile-app-download" },
+        { "label": "網頁版登入", "url": "https://www.aia.com.hk/aia-plus/zh-hk/login.html" }
+      ]
+    },
+    "CTF": {
+      "platform": "「周大福人壽」流動應用程式／客戶網上服務",
+      "needs": ["已在周大福人壽登記的電郵及手機號碼", "香港居民可用「智方便」（iAM Smart）登記"],
+      "steps": [
+        "下載「周大福人壽」應用程式，按「新用戶登記」（香港居民可選「智方便」完成登記）",
+        "完成登記後，已登記的電郵會收到「帳戶啟動」電郵，按電郵內的連結",
+        "輸入個人資料和新密碼",
+        "輸入在周大福人壽登記的手機號碼，再輸入收到的驗證碼",
+        "密碼設定成功，之後可在官網選「登入」→「保單持有人」登入"
+      ],
+      "login": "官網右上角「登入」→「保單持有人」，或用應用程式登入。",
+      "forgot": "官網「登入」→「保單持有人」→「忘記密碼」或「忘記登入代號」，按指示經電郵重設。",
+      "tip": "App Store 上的應用程式名稱可能顯示為「富通在線」，請用下方官方連結下載。",
+      "links": [
+        { "label": "官方登入指南（PDF）", "url": "https://www.ctflife.com.hk/pdf/tc/support/customer-service/login-guide.pdf" },
+        { "label": "官方網上服務頁", "url": "https://www.ctflife.com.hk/tc/support/online-service/e-service" },
+        { "label": "App Store 下載", "url": "https://apps.apple.com/hk/app/id1463922958" },
+        { "label": "Google Play 下載", "url": "https://play.google.com/store/apps/details?id=com.ftlife.custApp&hl=zh-HK" }
+      ]
+    },
+    "PRU": {
+      "platform": "myPrudential 網上平台／myPru App",
+      "needs": ["香港身份證或護照號碼", "出生日期", "已登記的手機號碼或電郵（收一次性密碼）"],
+      "steps": [
+        "打開 myPru App 或 myPrudential 網站，按「登記新帳戶」",
+        "選「以身份證／護照繼續」，或香港身份證持有人可選「以智方便繼續」",
+        "輸入發送到已登記手機或電郵的一次性密碼（OTP）",
+        "設定登入名稱及密碼",
+        "看到「登記並綁定成功」即完成，之後可正常登入"
+      ],
+      "login": "網站按「立即登入」，或打開 myPru App 登入；App 支援指紋／Face ID 及「智方便」登入。",
+      "forgot": "到 prudential.com.hk/password 按「索取／忘記密碼」，輸入登入名稱、出生日期及身份證號碼，以短訊或郵寄收取密碼。",
+      "tip": "如身在香港以外，建議選擇以電郵接收一次性密碼。",
+      "links": [
+        { "label": "官方教學：myPrudential", "url": "https://www.prudential.com.hk/tc/claims-and-services/myprudential" },
+        { "label": "官方教學：首次登入", "url": "https://www.prudential.com.hk/myPrudential/manual/tc/registration_first-login-pos-auto.html" },
+        { "label": "網頁版登記／登入", "url": "https://www.prudential.com.hk/scws/member?locale=zh" },
+        { "label": "App Store 下載", "url": "https://apps.apple.com/hk/app/myprudential-life-wealth/id435695045" },
+        { "label": "Google Play 下載", "url": "https://play.google.com/store/apps/details?id=com.prudential.prumobile&hl=zh_HK" }
+      ]
+    },
+    "MANULIFE": {
+      "platform": "宏利香港數碼服務平台（個人客戶網上服務）",
+      "needs": ["身份證或護照號碼", "出生日期", "已在宏利登記的電郵或手機號碼"],
+      "steps": [
+        "到宏利官網右上角按「登入」→「個人客戶登入」，再按「登記帳戶」",
+        "輸入身份證／護照號碼及出生日期，按「繼續」",
+        "輸入已登記的電郵或手機號碼，按「發送一次性密碼」",
+        "輸入一次性密碼，按「繼續」",
+        "設定新用戶名稱和密碼，按「確認」，再閱讀並「同意」條款"
+      ],
+      "login": "官網右上角「登入」→「個人客戶登入」，輸入用戶名稱和密碼。",
+      "forgot": "在登入頁按「忘記密碼？」或「忘記用戶名稱？」，按畫面指示操作。",
+      "tip": "如未在宏利登記電郵或手機號碼，要先遞交「更改聯絡資料表格」，宏利約 5 個工作天內更新紀錄後才可登記。",
+      "links": [
+        { "label": "官方教學：全新用戶登記", "url": "https://www.manulife.com.hk/zh-hk/individual/services/manage-your-account/first-time-login-guide-for-personal-customers.html" },
+        { "label": "官方教學：現有用戶登入", "url": "https://www.manulife.com.hk/zh-hk/individual/services/manage-your-account/customer-website-existing-user-login-guide.html" },
+        { "label": "個人客戶登入／登記", "url": "https://individuallogin.manulife.com.hk/thf/auth/signIn?lang=zh_TW" }
+      ]
+    },
+    "GENERALI": {
+      "platform": "GenBRAVO 客戶平台（App／網頁）",
+      "needs": ["身份證或護照號碼", "出生日期"],
+      "steps": [
+        "打開 GenBRAVO 應用程式或網頁，按「沒有帳戶？立即登記」",
+        "選擇「人壽保險」（團體醫療成員選「團體醫療」）",
+        "填寫身份證／護照號碼及出生日期，按「提交」以連結保單",
+        "按指示建立個人檔案（帳戶名稱、密碼等），再確認完成",
+        "如有多於一份忠意保單，登入後可在「個人檔案」連結"
+      ],
+      "login": "輸入帳戶名稱及密碼登入；如登記時已設定，可用生物認證登入。",
+      "forgot": "登入頁按「忘記帳戶名稱？」或「忘記密碼？」。",
+      "links": [
+        { "label": "GenBRAVO 網頁版登入", "url": "https://genbravo.generali.com.hk/login" },
+        { "label": "GenBRAVO 立即登記", "url": "https://genbravo.generali.com.hk/register" },
+        { "label": "App Store 下載", "url": "https://apps.apple.com/hk/app/genbravo/id1607457003?l=zh" },
+        { "label": "Google Play 下載", "url": "https://play.google.com/store/apps/details?id=com.generali.allinone&hl=zh-hant" }
+      ]
+    },
+    "HSBC": {
+      "platform": "HSBC HK App／滙豐網上理財",
+      "needs": ["滙豐個人網上理財帳戶（未有可先在網上登記）", "流動保安編碼或保安編碼器"],
+      "steps": [
+        "未有滙豐網上理財：先到官網「登記個人網上理財」完成登記",
+        "下載並登入 HSBC HK App",
+        "在頂部選單或首頁點按「保險」",
+        "選擇保單即可查看保單價值、保障、受益人及電子結單"
+      ],
+      "login": "登入 HSBC HK App 或滙豐網上理財 → 「保險」。",
+      "forgot": "按 HSBC HK App／網上理財登入頁的指示重設。",
+      "tip": "滙豐人壽保單是經滙豐銀行的網上理財管理，沒有獨立的保險 App。官網未說明非滙豐銀行客戶如何網上登記，這類客戶請向滙豐人壽查詢。",
+      "links": [
+        { "label": "官方教學：網上管理保單", "url": "https://www.hsbc.com.hk/zh-hk/insurance/existing-customers/how-to-manage-your-policy-online/" },
+        { "label": "登記個人網上理財", "url": "https://www.hsbc.com.hk/zh-hk/ways-to-bank/internet/security-key/" }
+      ]
+    },
+    "FWD": {
+      "platform": "FWD eServices（App／網頁版）",
+      "needs": ["參考編號／身份證號碼／護照號碼", "英文全名或拼音全名", "電郵（收一次性密碼）"],
+      "steps": [
+        "打開 FWD eServices 應用程式或網頁版，按「註冊」",
+        "選擇「個人」（富衛人壽保單持有人或團體醫療受保成員）",
+        "輸入參考編號／身份證號碼／護照號碼，以及英文全名，按「下一步」",
+        "按指示完成登記；收到電郵後，輸入電郵中的一次性密碼（OTP）啟用帳戶"
+      ],
+      "login": "打開 FWD eServices 按「登入」，輸入登入帳號及密碼，或用臉部／指紋認證。",
+      "forgot": "在 FWD eServices 首頁選「忘記登入帳戶／密碼」，填妥簡單資料即可重新索取。",
+      "tip": "舊 Moments App 用戶可用同一帳戶及密碼登入。",
+      "links": [
+        { "label": "官方介紹及常見問題", "url": "https://www.fwd.com.hk/zh/fwd-eservices/" },
+        { "label": "網頁版登入", "url": "https://eservices.fwd.com.hk/web/fwd/login/index" },
+        { "label": "網頁版註冊", "url": "https://eservices.fwd.com.hk/web/fwd/register" },
+        { "label": "Google Play 下載", "url": "https://play.google.com/store/apps/details?id=com.pccws.ing.eclaim" }
+      ]
+    },
+    "AXA": {
+      "platform": "Emma by AXA（App／網上平台）",
+      "needs": ["登記保單時用的身份證明文件號碼", "出生日期", "電郵或手機號碼（收一次性密碼）"],
+      "steps": [
+        "打開 Emma by AXA 應用程式，點擊「註冊」→「立即註冊賬戶」",
+        "選「保單持有人／受保人」，再選「人壽／醫療及危疾／儲蓄及投資」",
+        "選擇證件類別，輸入證件號碼及出生日期（香港身份證格式如 A123456(7)）",
+        "核對資料後，選電郵或手機號碼作用戶名稱，輸入一次性密碼（5 分鐘內有效）",
+        "設定密碼並同意條款，完成後點「立即登入」"
+      ],
+      "login": "打開 Emma by AXA 或網上平台，用登記的手機號碼／電郵及密碼登入。",
+      "forgot": "請參考官方使用者手冊或致電 AXA 客戶服務熱線。",
+      "tip": "首次買保單後約 2 至 3 日會收到註冊電郵，之後才可註冊。新保單可登入後用「搜尋我的保單」連結。",
+      "links": [
+        { "label": "官方使用者手冊（登入及註冊）", "url": "https://emma-hk.cdn.prismic.io/emma-hk/8xQoLO3EjYuR8htw_EmmaRegistrationGuide_ZH_202611.pdf" },
+        { "label": "官方常見問題", "url": "https://www.axa.com.hk/zh/emma-by-axa-faq" },
+        { "label": "網上平台登入", "url": "https://emma.axa.com.hk/zh/emma/" },
+        { "label": "App Store 下載", "url": "https://apps.apple.com/hk/app/emma-by-axa/id1456962787" },
+        { "label": "Google Play 下載", "url": "https://play.google.com/store/apps/details?id=com.axa.hk.emma&hl=zh" }
+      ]
+    }
+  }
+}

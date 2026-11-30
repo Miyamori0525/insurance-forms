@@ -226,6 +226,26 @@
     .btns { width:118px; }
   }
 
+  /* ===== 客戶登入教學 ===== */
+  .lg { background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:16px; box-shadow:var(--shadow); }
+  .lg-plat { font-family:var(--serif); font-size:17px; font-weight:700; letter-spacing:.5px; margin:0 0 12px; }
+  .lg h3 { font-size:13px; font-weight:700; color:var(--gold); letter-spacing:1px; margin:16px 0 8px; }
+  .lg h3:first-of-type { margin-top:0; }
+  .lg-need { display:flex; flex-wrap:wrap; gap:6px; }
+  .lg-need span { font-size:13px; background:var(--gold-soft); color:var(--ink); border-radius:8px; padding:4px 9px; }
+  .lg ol { list-style:none; margin:0; padding:0; counter-reset:s; }
+  .lg li { counter-increment:s; position:relative; padding:0 0 12px 36px; font-size:15px; line-height:1.55; }
+  .lg li::before { content:counter(s); position:absolute; left:0; top:0; width:24px; height:24px; border-radius:50%; display:grid; place-items:center;
+                   font-size:12.5px; font-weight:700; color:var(--pri-ink); background:var(--pri); }
+  .lg li:not(:last-child)::after { content:""; position:absolute; left:11.5px; top:27px; bottom:3px; width:1px; background:var(--line-2); }
+  .lg-row { font-size:14px; line-height:1.6; color:var(--ink-2); margin-top:8px; }
+  .lg-row b { color:var(--ink); font-weight:600; }
+  .lg-links { display:grid; grid-template-columns:1fr; gap:8px; margin-top:4px; }
+  .lg-links .btn { justify-content:space-between; white-space:normal; text-align:left; padding:10px 12px; }
+  .lg-links .btn svg.i { width:15px; height:15px; color:var(--gold); }
+  @media (min-width: 600px) { .lg-links { grid-template-columns:1fr 1fr; } }
+  @media (min-width: 900px) { .lg { padding:22px 24px; } }
+
   #toast { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 28px); transform:translate(-50%, 8px); background:rgba(20,36,58,.94);
            color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; opacity:0; transition:opacity .2s, transform .2s; pointer-events:none;
            box-shadow:0 8px 24px rgba(0,0,0,.2); z-index:9; white-space:nowrap; }
@@ -249,6 +269,7 @@
   <div class="tabs">
     <button class="tab on" data-view="svc"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>依服務查找</button>
     <button class="tab" data-view="all"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/></svg>全部表格</button>
+    <button class="tab" data-view="login"><svg class="i" viewBox="0 0 24 24"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.2"/><path d="M10.5 17.8h3"/><circle cx="12" cy="10" r="2.3"/></svg>客戶登入</button>
   </div>
   <button class="theme" id="theme" type="button"></button>
 </div></header>
@@ -256,6 +277,7 @@
 <main>
   <div id="warn"></div>
   <div id="svc"></div>
+  <div id="login" hidden></div>
   <div class="meta" id="meta">載入中…</div>
   <div id="list"></div>
   <div class="checked" id="checked" hidden></div>
@@ -446,14 +468,57 @@ function renderSvc() {
   $("svc").innerHTML = html + `</div></div>`;
 }
 
+// 客戶登入教學：選公司 → 顯示登記／登入步驟和官方連結（資料在 login.json，人手更新）
+let LOGIN = { companies: {} }, loginCo = null;
+function renderLogin() {
+  const coName = c => ((DATA.sources || []).find(s => s.company === c) || {}).name || c;
+  const cos = Object.keys(LOGIN.companies);
+  let html = `<div class="svc-wrap"><div class="svc-left"><div class="step"><span class="num">1</span>選擇保險公司</div><div class="grid">` +
+    cos.map(c => {
+      const [zh, en] = splitName(coName(c));
+      return `<button class="pick ${c === loginCo ? "on" : ""}" data-loginco="${esc(c)}"><span class="mono" style="--h:${hueOf(c)}">${esc([...zh][0] || "")}<img src="logos/${esc(c)}.png?v=${LOGO_V}" alt="" onerror="this.remove()"></span>` +
+        `<span class="nm"><b>${esc(zh)}</b><small>${esc(en)}</small></span></button>`;
+    }).join("") + `</div></div><div class="svc-right">`;
+  const L = LOGIN.companies[loginCo];
+  if (!L) {
+    html += `<div class="ph"><div class="ph-steps">
+        <div><span class="ico">${IC.building}</span>選公司</div><span class="ph-arrow">${IC.arrow}</span>
+        <div><span class="ico">${IC.phone}</span>看步驟</div><span class="ph-arrow">${IC.arrow}</span>
+        <div><span class="ico">${IC.send}</span>分享給客戶</div></div>
+        <p>請在左邊選擇保險公司，<br>客戶網上平台的登記及登入步驟會顯示在這裡</p></div>`;
+  } else {
+    html += `<div class="step res-h"><span class="res-t"><span class="num">2</span><span>${esc(coName(loginCo))}・客戶登入</span></span>` +
+      `<button class="btn gold" data-sharelogin>${IC.send}分享給客戶</button></div>` +
+      `<div class="lg"><div class="lg-plat">${esc(L.platform)}</div>` +
+      (L.needs?.length ? `<h3>需要準備</h3><div class="lg-need">${L.needs.map(n => `<span>${esc(n)}</span>`).join("")}</div>` : "") +
+      `<h3>首次登記</h3><ol>${L.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` +
+      (L.login ? `<div class="lg-row"><b>之後登入：</b>${esc(L.login)}</div>` : "") +
+      (L.forgot ? `<div class="lg-row"><b>忘記密碼：</b>${esc(L.forgot)}</div>` : "") +
+      (L.tip ? `<div class="note" style="margin-top:12px">${esc(L.tip)}</div>` : "") +
+      `<h3>官方連結</h3><div class="lg-links">${L.links.map(l => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener"><span>${esc(l.label)}</span>${IC.arrow}</a>`).join("")}</div></div>` +
+      `<div class="hint">${IC.info}<span>${esc(LOGIN.note || "")}${LOGIN.checked ? `（整理日期：${esc(LOGIN.checked)}）` : ""}</span></div>`;
+  }
+  $("login").innerHTML = html + `</div></div>`;
+}
+function shareLogin() {
+  const L = LOGIN.companies[loginCo]; if (!L) return;
+  const coName = ((DATA.sources || []).find(s => s.company === loginCo) || {}).name || loginCo;
+  const parts = [`${coName}・${L.platform} 登記步驟：`, L.steps.map((s, i) => `${i + 1}. ${s}`).join("\n")];
+  if (L.needs?.length) parts.splice(1, 0, `需要準備：${L.needs.join("、")}`);
+  if (L.tip) parts.push(`注意：${L.tip}`);
+  parts.push(L.links.map(l => `${l.label}：\n${l.url}`).join("\n\n"));
+  shareText(`${coName} 客戶登入`, parts.join("\n\n"));
+}
+
 function setView(v) {
   view = v;
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.view === v));
   $("bar").hidden = v !== "all";
   $("svc").hidden = v !== "svc";
+  $("login").hidden = v !== "login";
   $("meta").hidden = $("list").hidden = v !== "all";
   fixBar();
-  if (v === "svc") renderSvc(); else { renderBar(); render(); }
+  if (v === "svc") renderSvc(); else if (v === "login") renderLogin(); else { renderBar(); render(); }
 }
 
 function render() {
@@ -509,6 +574,13 @@ document.addEventListener("click", e => {
   if (fv) { toggleFav(fv.dataset.fav); if (view === "svc") renderSvc(); else render(); }
   const t = e.target.closest("[data-view]"), sc = e.target.closest("[data-svcco]"), sv = e.target.closest("[data-svc]");
   if (t) setView(t.dataset.view);
+  const lc = e.target.closest("[data-loginco]");
+  if (lc) {
+    loginCo = lc.dataset.loginco; store.set("loginCo", loginCo); renderLogin();
+    const step = [...document.querySelectorAll("#login .step")].pop();
+    if (step && innerWidth < 900) step.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  if (e.target.closest("[data-sharelogin]")) shareLogin();
   if (sc || sv) claimQ = "";
   if (sc) { svcCo = sc.dataset.svcco; store.set("svcCo", svcCo); renderSvc(); }
   if (sv) {
@@ -538,9 +610,11 @@ addEventListener("scroll", () => {
 
 Promise.all([
   fetch("forms.json", { cache: "no-store" }).then(r => r.json()),
-  fetch("services.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({ services: [], map: {} }))
-]).then(([d, sv]) => {
-  DATA = d; SVC = sv;
+  fetch("services.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({ services: [], map: {} })),
+  fetch("login.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({ companies: {} }))
+]).then(([d, sv, lg]) => {
+  DATA = d; SVC = sv; LOGIN = lg;
+  loginCo = LOGIN.companies[store.get("loginCo")] ? store.get("loginCo") : null;
   svcCo = SVC.map[store.get("svcCo")] ? store.get("svcCo") : null;
   svcName = svcCo && SVC.services.includes(store.get("svcName")) ? store.get("svcName") : null;
   const bad = (d.sources || []).filter(s => !s.ok);
