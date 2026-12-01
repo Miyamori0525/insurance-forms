@@ -86,6 +86,7 @@
   .tab:not(.on):hover { color:#fff; background:rgba(255,255,255,.06); }
 
   /* ===== 公司篩選列（全部表格） ===== */
+  .search[hidden] { display:none; }
   .bar { display:flex; gap:8px; overflow-x:auto; padding:10px 16px; background:color-mix(in srgb, var(--bg) 92%, transparent);
          -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
          position:sticky; top:var(--hh,108px); z-index:4; scrollbar-width:none; }
@@ -198,7 +199,8 @@
     .brand { margin:0; }
     .logo { width:38px; height:38px; }
     h1 { font-size:22px; }
-    .tabs { margin-top:0; }
+    .tabs { margin-top:0; grid-column:3; }
+    .theme { grid-column:4; }
     .bar { padding:10px max(28px, calc((100vw - 1160px) / 2)); flex-wrap:wrap; }
     main { max-width:1160px; padding:12px 28px 64px; }
     .svc-wrap { display:grid; grid-template-columns:380px 1fr; gap:36px; align-items:start; }
@@ -283,7 +285,7 @@
     </svg>
     <div><h1>保險表格查詢</h1><div class="tagline" id="tagline">官方表格・每日自動更新</div></div>
   </div>
-  <label class="search">
+  <label class="search" id="srch" hidden>
     <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
     <input id="q" type="search" placeholder="搜尋表格，例如：轉數快、退保、受益人" autocomplete="off" aria-label="搜尋表格">
   </label>
@@ -576,6 +578,7 @@ function setView(v) {
   view = v;
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.view === v));
   $("bar").hidden = v !== "all";
+  $("srch").hidden = v !== "all";   // 搜尋框只在「全部表格」出現
   $("svc").hidden = v !== "svc";
   $("login").hidden = v !== "login";
   $("faq").hidden = v !== "faq";
