@@ -72,12 +72,14 @@
   .checked { text-align:center; color:var(--muted); font-size:12.5px; line-height:1.7; margin:28px 8px 8px; padding-top:16px; border-top:1px solid var(--line); }
   .checked b { color:var(--ink); font-weight:600; }
   .checked .old { color:#b5651d; }
-  .search { position:relative; display:block; }
-  .search svg { position:absolute; left:13px; top:50%; transform:translateY(-50%); color:#8a93a3; width:18px; height:18px; }
-  #q { width:100%; font-size:16px; padding:12px 14px 12px 40px; border:1px solid transparent; border-radius:12px; outline:none;
-       background:#fff; color:#17212e; box-shadow:inset 0 1px 2px rgba(0,0,0,.06); transition:border-color .15s, box-shadow .15s; }
-  #q:focus { border-color:var(--gold-2); box-shadow:0 0 0 3px rgba(217,189,134,.35); }
-  #q::placeholder { color:#9aa1ad; }
+  /* 搜尋列（只在「全部表格」出現，和「最後檢查」放同一行） */
+  .tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin:14px 0 6px; }
+  .search { position:relative; display:block; flex:1 1 100%; }
+  .search svg { position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--muted); width:18px; height:18px; }
+  #q { width:100%; font-size:16px; padding:11px 14px 11px 40px; border:1px solid var(--line-2); border-radius:12px; outline:none;
+       background:var(--paper); color:var(--ink); box-shadow:0 1px 2px rgba(20,36,58,.05); transition:border-color .15s, box-shadow .15s; }
+  #q:focus { border-color:var(--gold); box-shadow:0 0 0 3px color-mix(in srgb, var(--gold) 22%, transparent); }
+  #q::placeholder { color:var(--muted); }
   .tabs { display:flex; gap:4px; margin-top:10px; padding:4px; background:rgba(255,255,255,.08); border-radius:12px; }
   .tab { flex:1; display:flex; align-items:center; justify-content:center; gap:6px; border:0; border-radius:9px; padding:8px 0;
          font-size:14.5px; background:transparent; color:rgba(255,255,255,.78); cursor:pointer; transition:background .15s, color .15s; }
@@ -86,7 +88,6 @@
   .tab:not(.on):hover { color:#fff; background:rgba(255,255,255,.06); }
 
   /* ===== 公司篩選列（全部表格） ===== */
-  .search[hidden] { display:none; }
   .bar { display:flex; gap:8px; overflow-x:auto; padding:10px 16px; background:color-mix(in srgb, var(--bg) 92%, transparent);
          -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
          position:sticky; top:var(--hh,108px); z-index:4; scrollbar-width:none; }
@@ -100,7 +101,7 @@
 
   /* ===== 主要區塊 ===== */
   main { max-width:760px; margin:0 auto; padding:6px 14px 48px; }
-  .meta { color:var(--muted); font-size:12.5px; margin:12px 4px 4px; letter-spacing:.3px; }
+  .meta { color:var(--muted); font-size:12.5px; margin:0 4px; letter-spacing:.3px; white-space:nowrap; }
   .warn { display:flex; gap:8px; align-items:flex-start; background:var(--warn-bg); border:1px solid var(--warn-line); color:var(--warn);
           border-radius:12px; padding:11px 13px; font-size:14px; line-height:1.5; margin-top:12px; }
   .step { display:flex; align-items:center; gap:9px; font-family:var(--serif); font-size:16px; font-weight:700; color:var(--ink);
@@ -194,13 +195,14 @@
   /* ===== 電腦版（螢幕寬度 900px 以上） ===== */
   @media (min-width: 900px) {
     header { padding:16px max(28px, calc((100vw - 1160px) / 2)); }
-    .hd-in { display:grid; grid-template-columns:auto minmax(200px, 1fr) auto auto; gap:20px; align-items:center; }
+    .hd-in { display:grid; grid-template-columns:1fr auto 1fr; gap:20px; align-items:center; }
+    .theme { justify-self:end; }
+    .search { flex:0 1 460px; }
     .theme { position:static; }
     .brand { margin:0; }
     .logo { width:38px; height:38px; }
     h1 { font-size:22px; }
-    .tabs { margin-top:0; grid-column:3; }
-    .theme { grid-column:4; }
+    .tabs { margin-top:0; }
     .bar { padding:10px max(28px, calc((100vw - 1160px) / 2)); flex-wrap:wrap; }
     main { max-width:1160px; padding:12px 28px 64px; }
     .svc-wrap { display:grid; grid-template-columns:380px 1fr; gap:36px; align-items:start; }
@@ -285,10 +287,6 @@
     </svg>
     <div><h1>保險表格查詢</h1><div class="tagline" id="tagline">官方表格・每日自動更新</div></div>
   </div>
-  <label class="search" id="srch" hidden>
-    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
-    <input id="q" type="search" placeholder="搜尋表格，例如：轉數快、退保、受益人" autocomplete="off" aria-label="搜尋表格">
-  </label>
   <div class="tabs">
     <button class="tab on" data-view="svc"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>依服務查找</button>
     <button class="tab" data-view="all"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/></svg>全部表格</button>
@@ -303,7 +301,13 @@
   <div id="svc"></div>
   <div id="login" hidden></div>
   <div id="faq" hidden></div>
-  <div class="meta" id="meta">載入中…</div>
+  <div class="tools" id="tools">
+    <label class="search" id="srch">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+      <input id="q" type="search" placeholder="搜尋表格，例如：轉數快、退保、受益人" autocomplete="off" aria-label="搜尋表格">
+    </label>
+    <div class="meta" id="meta">載入中…</div>
+  </div>
   <div id="list"></div>
   <div class="checked" id="checked" hidden></div>
 </main>
@@ -578,11 +582,11 @@ function setView(v) {
   view = v;
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.view === v));
   $("bar").hidden = v !== "all";
-  $("srch").hidden = v !== "all";   // 搜尋框只在「全部表格」出現
+  $("tools").hidden = v !== "all";   // 搜尋框只在「全部表格」出現，放在「最後檢查」旁邊
   $("svc").hidden = v !== "svc";
   $("login").hidden = v !== "login";
   $("faq").hidden = v !== "faq";
-  $("meta").hidden = $("list").hidden = v !== "all";
+  $("list").hidden = v !== "all";
   fixBar();
   if (v === "svc") renderSvc(); else if (v === "login") renderLogin(); else if (v === "faq") renderFaq(); else { renderBar(); render(); }
 }
