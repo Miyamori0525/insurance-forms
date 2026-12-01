@@ -251,13 +251,11 @@
   .qa { background:var(--paper); border:1px solid var(--line); border-radius:14px; margin-bottom:8px; box-shadow:var(--shadow); }
   .qa summary { list-style:none; cursor:pointer; padding:13px 14px; display:flex; gap:10px; align-items:flex-start; font-size:15.5px; line-height:1.45; font-weight:500; }
   .qa summary::-webkit-details-marker { display:none; }
-  .qa summary .qm { flex:0 0 auto; width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:700;
-                    color:var(--gold); border:1.5px solid var(--gold); background:var(--gold-soft); margin-top:1px; }
   .qa summary .qt { flex:1; min-width:0; }
   .qa summary .chev { flex:0 0 auto; width:18px; height:18px; color:var(--muted); transition:transform .15s; margin-top:2px; }
   .qa[open] summary .chev { transform:rotate(180deg); }
   .qa[open] { border-color:var(--line-2); }
-  .qa .ans { padding:0 14px 13px 46px; font-size:14.5px; line-height:1.65; color:var(--ink-2); }
+  .qa .ans { padding:0 14px 13px; font-size:14.5px; line-height:1.65; color:var(--ink-2); }
   .qa .ans-f { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-top:10px; }
   .qa .ans-f a.src { font-size:12.5px; color:var(--muted); text-decoration:none; display:inline-flex; align-items:center; gap:4px; }
   .qa .ans-f a.src:hover { color:var(--gold); }
@@ -561,7 +559,7 @@ function renderFaq() {
       (F.hotline ? `<a class="btn" href="tel:${esc(F.hotline.replace(/\s/g, ""))}">${IC.phone}${esc(F.hotline)}</a>` : "") + `</div>` +
       (F.src ? `<div class="fq-src">${esc(F.src)}</div>` : "") +
       `<div class="fq-cats">${["全部", ...cats].map(c => `<button class="chip ${c === faqCat ? "on" : ""}" data-faqcat="${esc(c)}">${esc(c)}</button>`).join("")}</div>` +
-      items.map(i => `<details class="qa"><summary><span class="qm">問</span><span class="qt">${esc(i.q)}</span>${svg('<path d="m6 9 6 6 6-6"/>').replace('class="i"', 'class="i chev"')}</summary>` +
+      items.map(i => `<details class="qa"><summary><span class="qt">${esc(i.q)}</span>${svg('<path d="m6 9 6 6 6-6"/>').replace('class="i"', 'class="i chev"')}</summary>` +
         `<div class="ans">${esc(i.a)}<div class="ans-f"><a class="src" href="${esc(i.url)}" target="_blank" rel="noopener">官方來源 ${IC.arrow}</a>` +
         `<button class="btn" data-shareq="${F.items.indexOf(i)}">${IC.send}分享</button></div></div></details>`).join("") +
       `<div class="hint">${IC.info}<span>${esc(FAQ.note || "")}${FAQ.checked ? `（整理日期：${esc(FAQ.checked)}）` : ""}</span></div>`;
