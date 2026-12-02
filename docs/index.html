@@ -308,6 +308,26 @@
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pick.on .ico { background:rgba(26,20,8,.1); color:var(--pri-ink); } }
   :root[data-theme="dark"] .pick.on .ico { background:rgba(26,20,8,.1); color:var(--pri-ink); }
   #toast.show { opacity:1; transform:translate(-50%, 0); }
+  /* 內部文件（加密） */
+  .int-lock { max-width:460px; margin:28px auto 0; }
+  .int-p { font-size:14px; color:var(--ink-2); line-height:1.65; margin:0 0 14px; }
+  #intf { display:flex; gap:8px; }
+  #intf input { flex:1; min-width:0; font:inherit; font-size:16px; padding:10px 12px; border:1px solid var(--line-2); border-radius:11px;
+                background:var(--paper); color:var(--ink); outline:none; }
+  #intf input:focus { border-color:var(--gold); }
+  #intf .btn { flex:0 0 auto; padding:0 18px; min-height:44px; }
+  .int-err { margin-top:10px; font-size:14px; color:var(--new); }
+  .int-hd { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:14px 2px 12px; }
+  .int-hd b { font-family:var(--serif); font-size:18px; display:block; }
+  .int-hd span { font-size:13px; color:var(--muted); }
+  .int-hd .btn { padding:7px 14px; }
+  #il .group, #il .none { grid-column:1 / -1; }
+  #il .group:first-child { margin-top:4px; }
+  @media (min-width: 900px) {
+    #il { display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:stretch; }
+    #il > * { min-width:0; }
+    #il .group { margin:22px 4px 2px; }
+  }
 </style>
 </head>
 <body>
@@ -323,6 +343,7 @@
     <button class="tab" data-view="all"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/></svg>全部表格</button>
     <button class="tab" data-view="login"><svg class="i" viewBox="0 0 24 24"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.2"/><path d="M10.5 17.8h3"/><circle cx="12" cy="10" r="2.3"/></svg>客戶登入</button>
     <button class="tab" data-view="faq"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.7M12 17h.01"/></svg>常見問題</button>
+    <button class="tab" data-view="int"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>內部文件</button>
   </div>
   <button class="theme" id="theme" type="button"></button>
 </div></header>
@@ -333,6 +354,7 @@
   <div id="svc"></div>
   <div id="login" hidden></div>
   <div id="faq" hidden></div>
+  <div id="int" hidden></div>
   <div class="tools" id="tools">
     <label class="search" id="srch">
       <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
@@ -571,7 +593,7 @@ function renderSvc() {
       html += `<div class="hint" id="ch" ${claimHint(items.length) ? "" : "hidden"}>${IC.info}<span>${claimHint(items.length)}</span></div>`;
     }
     html += needHtml(svcCo, svcName);
-    if (!items.length) html += claim && claimQ.trim() ? `<div class="none">${IC.phone}找不到符合的理賠表格，換個關鍵字試試</div>` : `<div class="none">${IC.phone}${NO_FORM}</div>`;
+    if (!items.length) html += claim && claimQ.trim() ? `<div class="none">${IC.phone}找不到符合的理賠表格，換個關鍵字試試</div>` : `<div class="none">${IC.phone}${esc(((SVC.notes || {})[svcCo] || {})[svcName] || NO_FORM)}</div>`;
     html += `<div id="si">${itemsHtml(items)}</div>`;
     if (items.length) html += `<div class="hint">${IC.info}<span>標示「待確認」的表格不一定需要，提交前請向保險公司或官網確認。表格以官網最新版本為準。</span></div>`;
   }
@@ -668,10 +690,97 @@ function shareQ(n) {
   shareText(i.q, `${coName}｜${i.q}\n${i.a}\n\n官方資料：\n${i.url}`);
 }
 
+// ===== 內部文件：檔案在 GitHub 上是加密的，輸入共用密碼後才在本機解密（密碼不會傳送出去） =====
+// 加密工具：scraper/encrypt_internal.py
+let INT = null, intKey = null, intCo = "全部", intQ = "", intErr = "", intBusy = false;
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function intDecrypt(key, buf) {
+  const u = new Uint8Array(buf);
+  return crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(0, 12) }, key, u.slice(12));
+}
+async function intLoad(key) {
+  const r = await fetch("internal/index.bin", { cache: "no-store" });
+  if (!r.ok) throw new Error("noindex");
+  INT = JSON.parse(new TextDecoder().decode(await intDecrypt(key, await r.arrayBuffer())));
+  intKey = key;
+}
+async function intUnlock(pw) {
+  const r = await fetch("internal/meta.json", { cache: "no-store" });
+  if (!r.ok) throw new Error("noindex");
+  const meta = await r.json();
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(meta.salt), iterations: meta.iter, hash: "SHA-256" },
+    base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
+  await intDecrypt(key, b64(meta.check));   // 密碼錯會在這裡出錯
+  await intLoad(key);
+  store.set("intKey", btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey("raw", key)))));
+}
+// 記住上次解鎖：換了密碼之後，舊的會自動失效，要重新輸入
+async function intRestore() {
+  const k = store.get("intKey"); if (!k) return;
+  try { await intLoad(await crypto.subtle.importKey("raw", b64(k), "AES-GCM", true, ["decrypt"])); }
+  catch (e) { if (e.name === "OperationError") { store.set("intKey", ""); INT = null; intKey = null; } }
+}
+function intLock() { store.set("intKey", ""); INT = null; intKey = null; intErr = ""; renderInt(); toast("已鎖上內部文件"); }
+const intCoName = c => ((DATA.sources || []).find(s => s.company === c) || {}).name || c;
+const intSize = n => n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+function renderInt() {
+  if (!INT) {
+    $("int").innerHTML = `<div class="lg int-lock"><h3>內部文件・只供團隊使用</h3>
+      <p class="int-p">請輸入團隊共用密碼。密碼只在你的手機或電腦上使用，不會傳送出去；輸入一次之後會記住。</p>
+      <form id="intf"><input id="intpw" type="password" autocomplete="current-password" placeholder="共用密碼" aria-label="共用密碼"${intBusy ? " disabled" : ""}>
+      <button class="btn primary" type="submit"${intBusy ? " disabled" : ""}>${intBusy ? "解鎖中…" : "解鎖"}</button></form>
+      ${intErr ? `<div class="int-err" role="alert">${esc(intErr)}</div>` : ""}</div>`;
+    return;
+  }
+  const cos = [...new Set(INT.files.map(f => f.co))];
+  if (intCo !== "全部" && !cos.includes(intCo)) intCo = "全部";
+  $("int").innerHTML = `<div class="int-hd"><div><b>內部文件</b><span>更新於 ${esc(INT.updated)}・共 ${INT.files.length} 份</span></div>` +
+    `<button class="btn" data-intlock>${svg('<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>')}鎖上</button></div>` +
+    `<label class="cq"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>` +
+    `<input id="iq" type="search" placeholder="搜尋文件，如：投保、退保" value="${esc(intQ)}" autocomplete="off" aria-label="搜尋內部文件"></label>` +
+    `<div class="fq-cats">${["全部", ...cos].map(c => `<button class="chip ${c === intCo ? "on" : ""}" aria-pressed="${c === intCo}" data-intco="${esc(c)}">${esc(c === "全部" ? c : splitName(intCoName(c))[0])}</button>`).join("")}</div>` +
+    `<div id="il">${intList()}</div>` +
+    `<div class="hint">${IC.info}<span>這些文件只供團隊內部使用，請勿公開或轉發到團隊以外。文件以保險公司後台最新版本為準，每份文件下方顯示下載日期。</span></div>`;
+}
+function intList() {
+  const w = norm(intQ.trim()).split(/\s+/).filter(Boolean);
+  const rows = INT.files.filter(f => (intCo === "全部" || f.co === intCo) &&
+    w.every(x => termsFor(x).some(t => norm(f.title + " " + f.cat + " " + intCoName(f.co)).includes(t))));
+  if (!rows.length) return `<div class="none">${IC.doc}${INT.files.length ? "找不到相關文件，換個關鍵字試試" : "暫時未有內部文件"}</div>`;
+  let html = "", last = "";
+  for (const f of rows) {
+    const g = f.co + "｜" + f.cat;
+    if (g !== last) { html += `<div class="group"><b>${esc(splitName(intCoName(f.co))[0])}</b><span>${esc(f.cat)}</span></div>`; last = g; }
+    html += `<div class="card"><div class="doc">${IC.doc}</div><div class="txt"><div class="title">${esc(f.title)}</div>` +
+      `<div class="sub"><span>下載於 ${esc(f.date)}</span><span>・${intSize(f.size)}</span></div></div>` +
+      `<div class="btns"><button class="btn primary" data-intopen="${esc(f.id)}">開啟</button>` +
+      `<div class="acts"><button class="btn" data-intsave="${esc(f.id)}">下載</button></div></div></div>`;
+  }
+  return html;
+}
+async function intFile(id, save) {
+  const f = INT && INT.files.find(x => x.id === id); if (!f) return;
+  const viewable = /^(application\/pdf|image\/)/.test(f.type);
+  const w = !save && viewable ? window.open("", "_blank") : null;   // 要在按下的一刻開新視窗，否則會被瀏覽器擋
+  toast("解密中…");
+  try {
+    const r = await fetch(`internal/f/${encodeURIComponent(id)}.bin`);
+    if (!r.ok) throw new Error("http");
+    const url = URL.createObjectURL(new Blob([await intDecrypt(intKey, await r.arrayBuffer())], { type: f.type }));
+    if (w) w.location.href = url;
+    else { const a = document.createElement("a"); a.href = url; a.download = f.title + f.ext; document.body.append(a); a.click(); a.remove(); }
+    setTimeout(() => URL.revokeObjectURL(url), 120000);
+  } catch (e) {
+    if (w) w.close();
+    toast(e.name === "OperationError" ? "文件已更新，請重新整理頁面" : "開啟失敗，請檢查網絡");
+  }
+}
+
 // ===== 網址：每一頁有自己的連結（可傳給同事），手機返回鍵會返回上一步 =====
-const VIEWS = ["svc", "all", "login", "faq"];
+const VIEWS = ["svc", "all", "login", "faq", "int"];
 function stateHash() {
-  const p = view === "svc" ? [svcCo, svcCo && svcName] : view === "login" ? [loginCo] : view === "faq" ? [faqCo] : [company !== "全部" && company];
+  const p = view === "svc" ? [svcCo, svcCo && svcName] : view === "login" ? [loginCo] : view === "faq" ? [faqCo] : view === "int" ? [intCo !== "全部" && intCo] : [company !== "全部" && company];
   return "#" + [view, ...p.filter(Boolean)].map(encodeURIComponent).join("/");
 }
 function syncHash(replace) {
@@ -685,6 +794,7 @@ function applyHash() {
   if (v === "login") loginCo = LOGIN.companies[a] ? a : null;
   if (v === "faq") { if (faqCo !== a) { faqCat = "全部"; faqQ = ""; } faqCo = FAQ.companies[a] ? a : null; }
   if (v === "all") company = a && DATA.forms.some(f => f.company_name === a) ? a : "全部";
+  if (v === "int") intCo = a || "全部";
   setView(v, true);
   return true;
 }
@@ -701,13 +811,14 @@ function setView(v, fromHash) {
   $("svc").hidden = v !== "svc";
   $("login").hidden = v !== "login";
   $("faq").hidden = v !== "faq";
+  $("int").hidden = v !== "int";
   $("list").hidden = v !== "all";
   fixBar();
   rerender();
   if (!fromHash) syncHash();
 }
 function rerender() {
-  if (view === "svc") renderSvc(); else if (view === "login") renderLogin(); else if (view === "faq") renderFaq(); else { renderBar(); render(); }
+  if (view === "svc") renderSvc(); else if (view === "login") renderLogin(); else if (view === "faq") renderFaq(); else if (view === "int") renderInt(); else { renderBar(); render(); }
 }
 
 function render() {
@@ -789,6 +900,12 @@ document.addEventListener("click", e => {
   if (fk) { faqCat = fk.dataset.faqcat; document.querySelectorAll("[data-faqcat]").forEach(b => { b.classList.toggle("on", b === fk); b.setAttribute("aria-pressed", b === fk); }); $("fql").innerHTML = faqList(); }
   const sq = e.target.closest("[data-shareq]");
   if (sq) shareQ(+sq.dataset.shareq);
+  const ic = e.target.closest("[data-intco]");
+  if (ic) { intCo = ic.dataset.intco; renderInt(); syncHash(); }
+  if (e.target.closest("[data-intlock]")) intLock();
+  const io = e.target.closest("[data-intopen]"), is = e.target.closest("[data-intsave]");
+  if (io) intFile(io.dataset.intopen, false);
+  if (is) intFile(is.dataset.intsave, true);
   if (sc || sv) claimQ = "";
   if (sc) { svcCo = sc.dataset.svcco; store.set("svcCo", svcCo); renderSvc(); syncHash(); }
   if (sv) {
@@ -799,6 +916,7 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("input", e => {
   if (e.target.id === "fq") { faqQ = e.target.value; $("fql").innerHTML = faqList(); return; }
+  if (e.target.id === "iq") { intQ = e.target.value; $("il").innerHTML = intList(); return; }
   if (e.target.id !== "cq") return;
   claimQ = e.target.value;
   const items = svcItems(), h = claimHint(items.length);
@@ -806,6 +924,16 @@ document.addEventListener("input", e => {
   $("ch").hidden = !h; $("ch").querySelector("span").textContent = h;
   const none = document.querySelector(".svc-right .none"); if (none) none.remove();
   $("si").innerHTML = items.length ? itemsHtml(items) : `<div class="none">${IC.phone}找不到符合的理賠表格，換個關鍵字試試</div>`;
+});
+document.addEventListener("submit", async e => {
+  if (e.target.id !== "intf") return;
+  e.preventDefault();
+  const pw = $("intpw").value; if (!pw || intBusy) return;
+  intBusy = true; intErr = ""; renderInt();
+  try { await intUnlock(pw); }
+  catch (err) { intErr = err.name === "OperationError" ? "密碼不正確，請再試一次" : err.message === "noindex" ? "暫時未有內部文件" : "解鎖失敗，請檢查網絡"; }
+  intBusy = false; renderInt();
+  if (intErr) $("intpw").focus();
 });
 $("q").addEventListener("input", () => { if (view !== "all" && $("q").value.trim()) setView("all"); else render(); });
 const fixBar = () => document.documentElement.style.setProperty("--hh", $("hd").offsetHeight + "px");
@@ -836,6 +964,7 @@ Promise.all([
   if (!applyHash()) setView(Object.keys(SVC.map).length ? "svc" : "all", true);
   syncHash(true);
   showInstall();
+  intRestore().then(() => { if (view === "int") renderInt(); });
 }).catch(() => { $("meta").textContent = "載入失敗，請檢查網路後重新整理"; });
 
 // 上次檢查官網的時間（每天自動檢查一次；就算表格沒變，時間也會更新）

@@ -19,7 +19,7 @@ MAP = {
         "保單復效": [["63c93c7e5a99", "ok", "表格內含「申請復效」"], ["6e95e0115af5", "check", "復效時可能需要提交健康證明"]],
     },
     "CTF": {
-        "全額退保": [["85e5943fd388", "check", "綜合更改申請書，可能包含此服務"]],
+        "全額退保": [],   # CS0031 註明退保要另交「Surrender Form」，但官網沒有公開
         "部分提領": [["ffdecdf5b7ec", "ok", ""], ["8e5ebb97c78f", "ok", "只適用投資相連保單"]],
         "變更受益人": [["85e5943fd388", "check", "綜合更改申請書，可能包含此服務"]],
         "變更聯絡資料": [["a3cee433f021", "ok", ""]],
@@ -92,6 +92,13 @@ MAP = {
     },
 }
 
+# 沒有表格時顯示的公司專屬說明（取代一般的「官網未提供表格」）
+NOTES = {
+    "CTF": {
+        "全額退保": "周大福官網沒有公開退保表格。其「更改申請書」註明：終止基本計劃須另交「退保申請書」(Surrender Form)，請向周大福客戶服務或代理支援索取",
+    },
+}
+
 if __name__ == "__main__":
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     forms = {f["id"]: f for f in json.load(open(os.path.join(root, "docs", "forms.json"), encoding="utf-8"))["forms"]}
@@ -100,6 +107,6 @@ if __name__ == "__main__":
             for fid, st, note in items:
                 if fid not in forms:
                     print("找不到表格 id：", co, s, fid)
-    json.dump({"services": SERVICES, "map": MAP}, open(os.path.join(root, "docs", "services.json"), "w", encoding="utf-8"),
+    json.dump({"services": SERVICES, "map": MAP, "notes": NOTES}, open(os.path.join(root, "docs", "services.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)
     print("已寫入 docs/services.json")
