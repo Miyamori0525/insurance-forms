@@ -1,0 +1,351 @@
+{
+ "checked": "2026-12-02",
+ "note": "文件要求按各公司表格上的說明整理，以表格及保險公司最新要求為準。",
+ "services": {
+  "全額退保": {
+   "all": [
+    "保單持有人身份證／護照副本",
+    "收款銀行戶口證明：最近 3 個月內的月結單、存摺或提款卡副本，須顯示戶口持有人姓名及戶口號碼",
+    "保單正本（如保險公司要求；遺失須在表格上聲明）",
+    "如用退保款項購買新保單：《重要資料聲明書－轉保》"
+   ],
+   "AIA": {
+    "list": [
+     "保單持有人／信託人身份證或護照副本",
+     "收款銀行戶口證明：最近 3 個月內的存摺、信件、月結單（包括電子結單）或有效銀行卡副本，須列明戶口持有人姓名及戶口號碼",
+     "如用退保款項繳付新保單：《重要資料聲明書－轉保》連同投保申請書一併提交"
+    ],
+    "src": "https://www.aia.com.hk/content/dam/hk-wise/pdf/form-library/form-individual/policy-administration/OPPOSF03.pdf.coredownload.inline.pdf"
+   },
+   "GENERALI": {
+    "list": [
+     "保單持有人身份證明文件的認證副本",
+     "銀行存摺、戶口結單或提款卡副本（須有銀行帳號及戶口持有人姓名）",
+     "保單正本（未能提交即表示已遺失）"
+    ],
+    "src": "https://www.generali.com.hk//file-library/88df25ab-973a-4e28-a738-c7b47c86b310/RequestforPolicyCancellationSurrenderForm_AUG2026.pdf"
+   },
+   "HSBC": {
+    "list": [
+     "保單持有人身份證明文件副本",
+     "銀行戶口證明（非滙豐戶口須顯示保單持有人全名及戶口號碼，如存摺、提款卡、月結單）；沒有則以支票郵寄",
+     "文件可經滙豐 HK App 或網上理財「上載保險文件」遞交"
+    ],
+    "src": "https://www.hsbc.com.hk/content/dam/hsbc/hk/docs/insurance/life/policy-surrender-cancellation-form.pdf"
+   }
+  },
+  "部分提領": {
+   "all": [
+    "保單持有人身份證／護照副本",
+    "收款銀行戶口證明：最近 3 個月內的月結單、存摺或提款卡副本，須顯示戶口持有人姓名及戶口號碼"
+   ],
+   "AIA": {
+    "list": [
+     "保單持有人／信託人身份證或護照副本",
+     "收款銀行戶口證明：最近 3 個月內的存摺、信件、月結單（包括電子結單）或有效銀行卡副本，須列明戶口持有人姓名及戶口號碼",
+     "如用提取款項繳付新保單：《重要資料聲明書－轉保》"
+    ],
+    "src": "https://www.aia.com.hk/content/dam/hk-wise/pdf/form-library/form-individual/policy-administration/OPPOSF01.pdf.coredownload.inline.pdf"
+   },
+   "AXA": {
+    "list": [
+     "保單持有人身份證明文件副本（如之前未曾提交）",
+     "銀行戶口證明（如存摺、提款卡副本），須列明戶口持有人姓名及戶口號碼；戶口持有人必須是保單持有人"
+    ],
+    "src": "https://hk-axa-web-2024.cdn.prismic.io/hk-axa-web-2024/olEwfsB1hZpusS2t_9.AXA%5BIHK-26-090107%5DLFPA011-2611_CashWithdrawal_PolicyLoan_AnnuityPaymentApplication-V4.pdf"
+   },
+   "FWD": {
+    "list": [
+     "保單權益人有效身份證明文件副本",
+     "銀行存摺或月結單副本（收款戶口是保費自動轉賬戶口則不用）"
+    ],
+    "src": "https://www.fwd.com.hk/files/v3/assets/blta9d684affff23c8c/blt1e55656a35388da2/Policy-Benefit-Option-Change／Policy-Value-Withdrawal-Application-Form-保單利益選擇更改／提取保單價值申請表格.pdf"
+   },
+   "GENERALI": {
+    "list": [
+     "保單持有人身份證明文件的認證副本",
+     "銀行存摺、戶口結單或提款卡副本（須有銀行帳號及戶口持有人姓名）"
+    ],
+    "src": "https://www.generali.com.hk//file-library/348c7379-c80b-4e46-9552-7f6a75056a8e/RequestforWithdrawalForm_AUG2026.pdf"
+   },
+   "HSBC": {
+    "list": [
+     "保單持有人身份證明文件副本",
+     "最近 3 個月內的銀行戶口證明（如適用）",
+     "文件可經滙豐 HK App 或網上理財「上載保險文件」遞交"
+    ],
+    "src": "https://www.hsbc.com.hk/content/dam/hsbc/hk/docs/insurance/life/application-for-policy-value-withdrawal-and-policy-loan.pdf"
+   },
+   "PRU": {
+    "list": [
+     "保單持有人身份證明文件副本（如從未遞交）",
+     "銀行戶口證明影印本（須顯示戶口號碼）；沒有則以支票郵寄",
+     "投資相連申請（如適用）：財務需要分析、風險承擔能力問卷"
+    ],
+    "src": "https://www.prudential.com.hk/content/dam/prudential-phkl/pdf/tc/form/policy-service/application-form-for-financial-change-in-policy.pdf.coredownload.inline.pdf"
+   }
+  },
+  "變更受益人": {
+   "all": [
+    "保單持有人身份證副本（如之前未曾提交）",
+    "新受益人的全名、身份證號碼及與受保人的關係（填在表格上）",
+    "受益人為公司或信託：商業登記證等證明文件"
+   ],
+   "AXA": {
+    "list": [
+     "保單持有人身份證明文件副本（如之前未曾提交）"
+    ],
+    "src": "https://hk-axa-web-2024.cdn.prismic.io/hk-axa-web-2024/xInXJ-2H7nJ_v1xW_1.AXALFPA012-2611PolicyServiceApplicationFormI-V1.pdf"
+   },
+   "GENERALI": {
+    "list": [
+     "保單持有人身份證明文件的認證副本"
+    ],
+    "src": "https://www.generali.com.hk//file-library/16d4d59e-4a88-4cfe-a9bb-f0f6a968bd04/RequestforPolicyChangeForm-NonFinancial-_AUG2026.pdf"
+   },
+   "HSBC": {
+    "list": [
+     "受益人的英文全名（按身份證明文件）",
+     "委任不可撤銷受益人：該受益人的身份證明文件副本"
+    ],
+    "src": "https://www.hsbc.com.hk/content/dam/hsbc/hk/docs/insurance/life/change-of-beneficiary-contingent-policyholder.pdf"
+   },
+   "CTF": {
+    "list": [
+     "香港居民：香港身份證及／或其他身份證明文件副本，及改名契（如有）",
+     "非香港居民：國民身份證、護照或旅行證件副本"
+    ],
+    "src": "https://www.ctflife.com.hk/pdf/tc/support/download/CS0031.pdf"
+   }
+  },
+  "變更聯絡資料": {
+   "all": [
+    "更改住宅地址：最近 3 個月內發出的地址證明（如水電煤、電訊或銀行信件）",
+    "更改姓名或證件號碼：身份證／護照副本，及改名契或結婚證書（如適用）"
+   ],
+   "AXA": {
+    "list": [
+     "更改住宅地址：3 個月內發出的地址證明副本",
+     "更改身份證件：最新身份證明文件副本",
+     "更改姓名：改名契等相關證明副本",
+     "保單持有人身份證明文件副本（如之前未曾提交）"
+    ],
+    "src": "https://hk-axa-web-2024.cdn.prismic.io/hk-axa-web-2024/xInXJ-2H7nJ_v1xW_1.AXALFPA012-2611PolicyServiceApplicationFormI-V1.pdf"
+   },
+   "FWD": {
+    "list": [
+     "相關證明文件副本，如香港身份證、護照、改名契",
+     "地址、聯絡號碼或稅務居民身份有變：填妥適用的自我證明表格"
+    ],
+    "src": "https://www.fwd.com.hk/files/v3/assets/blta9d684affff23c8c/bltcf51401baf08082c/Contact Personal Details Change Form (Bermuda HK)_L-LA22-JAN-26_SP.pdf"
+   },
+   "GENERALI": {
+    "list": [
+     "更改住宅地址：住址證明",
+     "更改個人資料：身份證明文件及改名契（如有）的認證副本",
+     "保單持有人身份證明文件的認證副本"
+    ],
+    "src": "https://www.generali.com.hk//file-library/16d4d59e-4a88-4cfe-a9bb-f0f6a968bd04/RequestforPolicyChangeForm-NonFinancial-_AUG2026.pdf"
+   },
+   "HSBC": {
+    "list": [
+     "更改個人資料：身份證／護照／出世紙副本",
+     "更改國籍：國籍證明",
+     "保單持有人身份證明文件副本（如適用）"
+    ],
+    "src": "https://www.hsbc.com.hk/content/dam/hsbc/hk/docs/insurance/life/change-of-customer-information.pdf"
+   },
+   "PRU": {
+    "list": [
+     "更改身份證明文件或出生日期：身份證／旅遊證件／出世紙副本",
+     "更改姓名：身份證副本，及改名契或結婚證明書",
+     "內地人士：居民身分證及完整戶口簿副本"
+    ],
+    "src": "https://www.prudential.com.hk/content/dam/prudential-phkl/pdf/tc/form/policy-service/application-form-for-change-of-personal-particulars-form.pdf.coredownload.inline.pdf"
+   },
+   "CTF": {
+    "list": [
+     "更改住宅地址：新住宅地址證明",
+     "非香港稅務居民：自我證明表格及身份證明文件"
+    ],
+    "src": "https://www.ctflife.com.hk/pdf/tc/support/download/Change%20of%20Address%20and%20Contact%20Information%20Form.pdf"
+   }
+  },
+  "保費繳付": {
+   "all": [
+    "自動轉賬：由銀行戶口持有人簽署授權書，或需附銀行月結單／存摺副本",
+    "付款人並非保單持有人：第三者付款聲明及關係證明（按公司要求）"
+   ],
+   "GENERALI": {
+    "list": [
+     "由第三者繳付保費：繳款人身份證／護照及關係證明（如結婚證書、出世紙）的核證副本"
+    ],
+    "src": "https://www.generali.com.hk//file-library/cf7bf698-c0a6-4434-b2e6-743a9d661c54/SpecialArrangementofPremiumPaymentApplicationForm_AUG2026.pdf"
+   },
+   "HSBC": {
+    "list": [
+     "保單持有人身份證明文件副本",
+     "最近 3 個月內的銀行戶口證明（如月結單），用於設定自動轉賬",
+     "付款人並非保單持有人或受保人：或需提供關係證明"
+    ],
+    "src": "https://www.hsbc.com.hk/content/dam/hsbc/hk/docs/insurance/life/change-of-policy-payment-option.pdf"
+   },
+   "PRU": {
+    "list": [
+     "第三者付款：「第三者付款聲明」",
+     "第三者付款超過 20 萬港元：付款人身份證／護照副本",
+     "第三者付款超過 50 萬港元：關係證明（如結婚證書、出世紙）",
+     "以電匯繳費：每筆付款的電匯收據"
+    ],
+    "src": "https://www.prudential.com.hk/content/dam/prudential-phkl/pdf/tc/form/policy-service/third-party-payment-declaration-life-insurance-form.pdf.coredownload.inline.pdf"
+   }
+  },
+  "保單貸款": {
+   "all": [
+    "保單持有人身份證／護照副本",
+    "收款銀行戶口證明：最近 3 個月內的月結單、存摺或提款卡副本，須顯示戶口持有人姓名及戶口號碼"
+   ],
+   "AIA": {
+    "list": [
+     "保單持有人／信託人身份證或護照副本",
+     "收款銀行戶口證明：最近 3 個月內的存摺、信件、月結單或有效銀行卡副本",
+     "公司持有人：商業登記證、授權簽名式樣，及持有 10% 或以上投票權股東的身份證明文件副本"
+    ],
+    "src": "https://www.aia.com.hk/content/dam/hk-wise/pdf/form-library/form-individual/policy-administration/OPPOSF02.pdf.coredownload.inline.pdf"
+   },
+   "AXA": {
+    "list": [
+     "保單持有人身份證明文件副本（如之前未曾提交）",
+     "銀行戶口證明（如存摺、提款卡副本），須列明戶口持有人姓名及戶口號碼；戶口持有人必須是保單持有人"
+    ],
+    "src": "https://hk-axa-web-2024.cdn.prismic.io/hk-axa-web-2024/olEwfsB1hZpusS2t_9.AXA%5BIHK-26-090107%5DLFPA011-2611_CashWithdrawal_PolicyLoan_AnnuityPaymentApplication-V4.pdf"
+   },
+   "FWD": {
+    "list": [
+     "保單權益人有效身份證明文件副本",
+     "銀行存摺或月結單副本（收款戶口是保費自動轉賬戶口則不用）"
+    ],
+    "src": "https://www.fwd.com.hk/files/v3/assets/blta9d684affff23c8c/blt1e55656a35388da2/Policy-Benefit-Option-Change／Policy-Value-Withdrawal-Application-Form-保單利益選擇更改／提取保單價值申請表格.pdf"
+   },
+   "GENERALI": {
+    "list": [
+     "保單持有人身份證明文件的認證副本",
+     "銀行存摺、戶口結單或提款卡副本（須有銀行帳號及戶口持有人姓名）"
+    ],
+    "src": "https://www.generali.com.hk//file-library/69475752-2372-4f3b-a686-d572ce530077/RequestforApplicationofPolicyLoanForm_AUG2026.pdf"
+   },
+   "HSBC": {
+    "list": [
+     "保單持有人身份證明文件副本",
+     "最近 3 個月內的銀行戶口證明（如適用）",
+     "文件可經滙豐 HK App 或網上理財「上載保險文件」遞交"
+    ],
+    "src": "https://www.hsbc.com.hk/content/dam/hsbc/hk/docs/insurance/life/application-for-policy-value-withdrawal-and-policy-loan.pdf"
+   },
+   "CTF": {
+    "list": [
+     "保單持有人／承讓人身份證或護照副本（如之前未曾提交）"
+    ],
+    "src": "https://www.ctflife.com.hk/pdf/tc/support/download/policy-loan-form.pdf"
+   }
+  },
+  "更改保單持有人": {
+   "all": [
+    "現有及新保單持有人的身份證明文件副本",
+    "新保單持有人最近 3 個月內的住址證明",
+    "兒童保單：新持有人與受保人的關係證明（如出世紙）",
+    "新保單持有人的稅務居民自我證明（通常已在表格內）"
+   ],
+   "AIA": {
+    "list": [
+     "新持有人／信託人身份證或護照副本",
+     "填寫表格內的「財富來源／資金來源聲明」",
+     "如要保留付款人附加契約：新持有人的健康證明書（OPPOSF07）",
+     "公司持有人：「自我證明表格－實體」",
+     "澳門保單：最近 3 個月內的住宅及永久地址證明"
+    ],
+    "src": "https://www.aia.com.hk/content/dam/hk-wise/pdf/form-library/form-individual/policy-administration/OPPOSF29.pdf.coredownload.inline.pdf"
+   },
+   "AXA": {
+    "list": [
+     "現持有人身份證明文件（如之前未曾提交）",
+     "新持有人身份證明文件",
+     "新持有人住宅地址證明（3 個月內發出的水電煤、電訊或銀行信件／帳單）",
+     "新持有人的收款銀行戶口證明（如適用）",
+     "表格以外的文件須由理財顧問或客戶服務中心核實正本"
+    ],
+    "src": "https://hk-axa-web-2024.cdn.prismic.io/hk-axa-web-2024/aRRw-LpReVYa4YHE_AW-ASGN-ABS-2410PolicyAbsoluteAssignmentApplicationForm-V2.pdf"
+   },
+   "GENERALI": {
+    "list": [
+     "新持有人身份證明文件的核實副本（非香港永久性居民：香港身份證及護照）",
+     "新持有人住址證明的核實副本",
+     "新持有人為內地人士：「重要資料聲明書－內地人士在港投購人身／壽險保單」"
+    ],
+    "src": "https://www.generali.com.hk//file-library/21ad5e06-7ece-417c-b2e1-6027b23b0f81/.pdf"
+   },
+   "HSBC": {
+    "list": [
+     "新保單持有人身份證明文件副本",
+     "新保單持有人的銀行戶口證明"
+    ],
+    "src": "https://www.hsbc.com.hk/content/dam/hsbc/hk/docs/insurance/policy-ownership-transfer-form.pdf"
+   },
+   "PRU": {
+    "list": [
+     "現有及新保單持有人的身份證明文件副本",
+     "兒童保單：關係證明（新持有人須為受保人父母、祖父母或合法監護人）",
+     "已抵押的保單：取消抵押轉讓證明",
+     "新持有人填寫表格內的稅務居住地自我申報"
+    ],
+    "src": "https://www.prudential.com.hk/content/dam/prudential-phkl/pdf/tc/form/policy-service/transfer-of-policy-ownership-form.pdf.coredownload.inline.pdf"
+   }
+  },
+  "保單復效": {
+   "all": [
+    "健康聲明／健康證明書（按保險公司要求，或需體檢）",
+    "補繳所有欠繳保費及保費徵費",
+    "保單持有人身份證副本（如之前未曾提交）"
+   ],
+   "AIA": {
+    "list": [
+     "健康證明書（財富系列除外）",
+     "全數保費，及所有到期及逾期未繳的保費和保費徵費"
+    ],
+    "src": "https://www.aia.com.hk/content/dam/hk-wise/pdf/form-library/form-individual/policy-administration/OPPOSF04.pdf.coredownload.inline.pdf"
+   },
+   "GENERALI": {
+    "list": [
+     "保單持有人及受保人身份證明文件的認證副本",
+     "填妥表格第三部分及提供相關健康資料證明文件"
+    ],
+    "src": "https://www.generali.com.hk//file-library/a1237029-3646-4203-bb5f-1c54cb65d48f/RequestforPolicyChangeForm-Financial-_AUG2026.pdf"
+   },
+   "HSBC": {
+    "list": [
+     "填妥表格內的健康及生活習慣問題",
+     "如需體檢，費用由申請人支付"
+    ],
+    "src": "https://www.hsbc.com.hk/content/dam/hsbc/hk/docs/insurance/life/policy-reinstatement.pdf"
+   },
+   "CTF": {
+    "list": [
+     "填妥表格內的健康問卷",
+     "有醫療評級：相關醫療證明文件",
+     "有職業評級：僱傭證明信副本"
+    ],
+    "src": "https://www.ctflife.com.hk/pdf/tc/support/download/CS0020.pdf"
+   }
+  },
+  "理賠": {
+   "all": [
+    "填妥的索償申請表（部分需由主診醫生填寫）",
+    "受保人／索償人身份證副本",
+    "醫療單據及收據（正本或副本按公司要求）",
+    "診斷書、出院摘要或醫生報告",
+    "收款銀行戶口證明：最近 3 個月內的月結單、存摺或提款卡副本，須顯示戶口持有人姓名及戶口號碼",
+    "身故索償：死亡證明書及受益人身份證明文件"
+   ]
+  }
+ }
+}
