@@ -853,28 +853,11 @@ function intList() {
   if (!rows.length) return `<div class="none">${IC.doc}${INT.files.length ? "找不到相關文件，換個關鍵字試試" : "暫時未有內部文件"}</div>`;
   return intGrouped(rows, true);
 }
-// 解密一份文件（分享時重用，第二次按就不用再等）
-const intCache = {};
-async function intBlob(f) {
-  if (intCache[f.id]) return intCache[f.id];
-  const r = await fetch(`internal/f/${encodeURIComponent(f.id)}.bin`);
-  if (!r.ok) throw new Error("http");
-  return intCache[f.id] = new File([await intDecrypt(intKey, await r.arrayBuffer())], intTitle(f) + f.ext, { type: f.type });
-}
 const intLink = h => location.origin + location.pathname + h;
-// 分享一份：手機可直接把文件本身傳到 Telegram / WhatsApp 等；不支援的（例如電腦）就分享網站連結（同事要用密碼開）
-async function intShare(id) {
+// 分享一份：跟表格查詢一樣直接開 Telegram，傳文件名稱和網站連結（同事用團隊密碼開啟）
+function intShare(id) {
   const f = INT && INT.files.find(x => x.id === id); if (!f) return;
   const name = `${splitName(intCoName(f.co))[0]}｜${intTitle(f)}`;
-  const probe = new File([new Uint8Array(1)], "x" + f.ext, { type: f.type });
-  if (navigator.canShare && navigator.canShare({ files: [probe] })) {
-    let file;
-    try { if (!intCache[f.id]) toast("準備文件中…"); file = await intBlob(f); }
-    catch (e) { toast(e.name === "OperationError" ? "文件已更新，請重新整理頁面" : "準備失敗，請檢查網絡"); return; }
-    try { await navigator.share({ files: [file], title: name }); }
-    catch (e) { if (e.name === "NotAllowedError") toast("文件已準備好，請再按一次「分享」"); }
-    return;
-  }
   shareText(name, `${name}\n${intLink("#int/f/" + f.id)}\n（內部文件，需團隊密碼開啟）`);
 }
 function intShareAll() {
