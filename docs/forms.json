@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-04 05:48",
+ "generated_at": "2026-12-04 19:18",
  "baseline_date": "2026-11-24",
  "company_baseline": {
   "PRU": "2026-11-25",
@@ -280,7 +280,7 @@
     "title_source": {
      "box": 96
     },
-    "download_failed": 0
+    "download_failed": 1
    }
   }
  ],
@@ -2999,7 +2999,8 @@
    "category": "保單管理",
    "sha256": "57fa7b62cd9ac5917485096a53e3e6a52b03b4a0e0a2a3ca0a68b3fa0a169b5a",
    "size": 647558,
-   "last_checked": "2026-12-04"
+   "last_checked": "2026-12-04",
+   "error": "500 Server Error: Internal Server Error for url: https://hk-axa-web-2024.cdn.prismic.io/hk-axa-web-2024/ajOZyI1P9HI4UqSF_LFPA010-2606AXAVertexAnnuityInvestLifePlanMiscellaneousApplication-V4.pdf"
   },
   {
    "id": "2757c03dbc92",
@@ -7330,29 +7331,29 @@
   {
    "id": "365923269326",
    "first_seen": "2026-11-25",
-   "last_changed": "2026-11-25",
+   "last_changed": "2026-12-04",
    "company": "MANULIFE",
    "company_name": "宏利 Manulife",
    "url": "https://www.manulife.com.hk/content/dam/insurance/hk/en/documents/services/forms/investment-choice-table.pdf",
    "filename": "investment-choice-table.pdf",
    "title": "投資選項表",
    "category": "投資相連",
-   "sha256": "88fa10ede404d56109012975d321c474a92a733f7e7043d10d028f6ccc6d2a24",
-   "size": 466339,
+   "sha256": "31c6060512000b6916479fe616b5c06ee76955aefcbb75e99ecfdc20dee44a7e",
+   "size": 503873,
    "last_checked": "2026-12-04"
   },
   {
    "id": "8d14689ccb41",
    "first_seen": "2026-11-25",
-   "last_changed": "2026-11-25",
+   "last_changed": "2026-12-04",
    "company": "MANULIFE",
    "company_name": "宏利 Manulife",
    "url": "https://www.manulife.com.hk/content/dam/insurance/hk/en/documents/services/forms/investment-choice-table-manulife-investment-solutions.pdf",
    "filename": "investment-choice-table-manulife-investment-solutions.pdf",
    "title": "投資選項表",
    "category": "投資相連",
-   "sha256": "ec5ed68894b23aac140ec97ebdcae8b52a3d8036d6cb4a79e1a2c6645f076069",
-   "size": 532033,
+   "sha256": "fa12c87f5ea1d59fa1453cb9254893b8f8e75bb4f80113207a8128e082821d58",
+   "size": 596486,
    "last_checked": "2026-12-04"
   },
   {
