@@ -726,7 +726,7 @@ function shareQ(n) {
 // 加密工具：scraper/encrypt_internal.py
 // 內部文件分兩種看法，跟「表格查詢」一樣：依服務查找（選公司→選服務→文件）、全部文件（公司＋搜尋）
 let INT = null, intKey = null, intMode = store.get("intMode") === "all" ? "all" : "svc", intCo = "全部", intSCo = null, intSvc = null,
-  intQ = "", intSQ = "", intErr = "", intBusy = false;
+  intQ = "", intSQ = "", intErr = "", intBusy = false, intFocus = null;
 // 依服務篩選的次序（名稱由 encrypt_internal.py 判斷；舊版資料沒有 svc 就不顯示這一行）
 const INT_SVCS = ["投保", "健康／核保問卷", "理賠", "退保／提取", "變更受益人", "更改保單持有人", "變更聯絡資料",
   "保費繳付", "保單貸款", "保單復效", "稅務聲明", "保單服務（其他）", "其他"];
@@ -782,6 +782,8 @@ function renderInt() {
     `<button class="st ${intMode === "all" ? "on" : ""}" aria-pressed="${intMode === "all"}" data-intmode="all"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/></svg>全部文件</button></div>`;
   const note = `<div class="hint">${IC.info}<span>這些文件只供團隊內部使用，請勿公開或轉發到團隊以外。文件以保險公司後台最新版本為準，每份文件下方顯示下載日期。</span></div>`;
   if (intMode === "all") {
+    // 分享出去的單一文件連結（#int/f/文件編號）：打開該公司並搜尋這份文件
+    if (intFocus) { const f = INT.files.find(x => x.id === intFocus); if (f) { intCo = f.co; intQ = intTitle(f); } intFocus = null; }
     html += `<label class="cq"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>` +
       `<input id="iq" type="search" placeholder="搜尋文件，如：投保、退保" value="${esc(intQ)}" autocomplete="off" aria-label="搜尋內部文件"></label>` +
       `<div class="fq-cats">${["全部", ...cos].map(c => `<button class="chip ${c === intCo ? "on" : ""}" aria-pressed="${c === intCo}" data-intco="${esc(c)}">${esc(c === "全部" ? c : splitName(intCoName(c))[0])}</button>`).join("")}</div>` +
@@ -813,7 +815,8 @@ function renderInt() {
         <p>請在左邊選擇保險公司和服務，<br>需要的內部文件會顯示在這裡</p></div>`;
   } else {
     const total = INT.files.filter(f => f.co === intSCo && (f.svc || []).includes(intSvc)).length;
-    html += `<div class="step res-h"><span class="res-t"><span class="num">3</span><span>${esc(splitName(intCoName(intSCo))[0])}・${esc(intSvc)}</span></span><span class="meta">${total} 份</span></div>`;
+    html += `<div class="step res-h"><span class="res-t"><span class="num">3</span><span>${esc(splitName(intCoName(intSCo))[0])}・${esc(intSvc)}</span></span>` +
+      `<button class="btn gold" data-intshareall>${IC.send}分享全部・${total} 份</button></div>`;
     if (total > 8) html += `<label class="cq"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>` +
       `<input id="isq" type="search" placeholder="在 ${total} 份中搜尋" value="${esc(intSQ)}" autocomplete="off" aria-label="在結果中搜尋"></label>`;
     html += `<div id="isl">${intSvcList()}</div>` + note;
@@ -828,7 +831,8 @@ function intCard(f) {
     (f.en ? `<span class="en">${esc(f.en)}</span>` : "") + `</div>` +
     `<div class="sub"><span>下載於 ${esc(f.date)}</span><span>・${intSize(f.size)}</span></div></div>` +
     `<div class="btns"><button class="btn primary" data-intopen="${esc(f.id)}">開啟</button>` +
-    `<div class="acts"><button class="btn" data-intsave="${esc(f.id)}">下載</button></div></div></div>`;
+    `<div class="acts"><button class="btn" data-intshare="${esc(f.id)}" title="分享" aria-label="分享">${IC.send}分享</button>` +
+    `<button class="btn" data-intsave="${esc(f.id)}" title="下載" aria-label="下載">下載</button></div></div></div>`;
 }
 function intGrouped(rows, withCo) {
   let html = "", last = "";
@@ -848,6 +852,36 @@ function intList() {
     .map((f, i) => [f, i]).sort((a, b) => byCoRank(a[0].co, b[0].co) || a[1] - b[1]).map(([f]) => f);
   if (!rows.length) return `<div class="none">${IC.doc}${INT.files.length ? "找不到相關文件，換個關鍵字試試" : "暫時未有內部文件"}</div>`;
   return intGrouped(rows, true);
+}
+// 解密一份文件（分享時重用，第二次按就不用再等）
+const intCache = {};
+async function intBlob(f) {
+  if (intCache[f.id]) return intCache[f.id];
+  const r = await fetch(`internal/f/${encodeURIComponent(f.id)}.bin`);
+  if (!r.ok) throw new Error("http");
+  return intCache[f.id] = new File([await intDecrypt(intKey, await r.arrayBuffer())], intTitle(f) + f.ext, { type: f.type });
+}
+const intLink = h => location.origin + location.pathname + h;
+// 分享一份：手機可直接把文件本身傳到 Telegram / WhatsApp 等；不支援的（例如電腦）就分享網站連結（同事要用密碼開）
+async function intShare(id) {
+  const f = INT && INT.files.find(x => x.id === id); if (!f) return;
+  const name = `${splitName(intCoName(f.co))[0]}｜${intTitle(f)}`;
+  const probe = new File([new Uint8Array(1)], "x" + f.ext, { type: f.type });
+  if (navigator.canShare && navigator.canShare({ files: [probe] })) {
+    let file;
+    try { if (!intCache[f.id]) toast("準備文件中…"); file = await intBlob(f); }
+    catch (e) { toast(e.name === "OperationError" ? "文件已更新，請重新整理頁面" : "準備失敗，請檢查網絡"); return; }
+    try { await navigator.share({ files: [file], title: name }); }
+    catch (e) { if (e.name === "NotAllowedError") toast("文件已準備好，請再按一次「分享」"); }
+    return;
+  }
+  shareText(name, `${name}\n${intLink("#int/f/" + f.id)}\n（內部文件，需團隊密碼開啟）`);
+}
+function intShareAll() {
+  const rows = INT.files.filter(f => f.co === intSCo && (f.svc || []).includes(intSvc));
+  const co = splitName(intCoName(intSCo))[0];
+  shareText(`${co} ${intSvc}`, `${co}・${intSvc} 內部文件：\n\n${rows.map((f, i) => `${i + 1}. ${intTitle(f)}`).join("\n")}\n\n` +
+    `${intLink("#int/svc/" + encodeURIComponent(intSCo) + "/" + encodeURIComponent(intSvc))}\n（需團隊密碼開啟）`);
 }
 async function intFile(id, save) {
   const f = INT && INT.files.find(x => x.id === id); if (!f) return;
@@ -887,6 +921,7 @@ function applyHash() {
   if (v === "int") {
     // #int/svc/公司/服務、#int/all/公司（舊連結 #int/公司/服務 當作依服務查找）
     if (a === "all") { intMode = "all"; intCo = b || "全部"; }
+    else if (a === "f") { intMode = "all"; intFocus = b || null; }
     else { intMode = "svc"; const [co, sv] = a === "svc" ? [b, c] : [a, b];
       intSCo = co && co !== "全部" ? co : null; intSvc = intSCo && sv && sv !== "全部" ? sv : null; intSQ = ""; }
   }
@@ -1014,6 +1049,9 @@ document.addEventListener("click", e => {
     if (step && innerWidth < 900) step.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   if (e.target.closest("[data-intlock]")) intLock();
+  const ish = e.target.closest("[data-intshare]");
+  if (ish) intShare(ish.dataset.intshare);
+  if (e.target.closest("[data-intshareall]")) intShareAll();
   const io = e.target.closest("[data-intopen]"), is = e.target.closest("[data-intsave]");
   if (io) intFile(io.dataset.intopen, false);
   if (is) intFile(is.dataset.intsave, true);
