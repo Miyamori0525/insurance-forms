@@ -440,8 +440,13 @@ const VAR = { "賬":"帳", "滙":"匯", "証":"證", "裏":"裡", "户":"戶", "
 const norm = s => String(s).toLowerCase().replace(/[賬滙証裏户綫衞啓羣麪峯着爲僞污竪缐鈎台]/g, c => VAR[c]);
 const termsFor = w => [w, ...Object.entries(SYN).filter(([k]) => norm(k).includes(w) || w.includes(norm(k))).flatMap(([, v]) => v)];
 
+// 排在最後面的公司（依這個順序），其他公司維持原本順序
+const LAST_COS = ["PRU", "HSBC"];
+const coRank = c => { const i = LAST_COS.indexOf(c); return i < 0 ? 0 : 1 + i; };
+const byCoRank = (a, b) => coRank(a) - coRank(b);
+
 function renderBar() {
-  const names = [...new Set(DATA.forms.map(f => f.company_name))];
+  const names = [...new Map([...DATA.forms].sort((a, b) => byCoRank(a.company, b.company)).map(f => [f.company_name, 1])).keys()];
   const nRecent = DATA.forms.filter(isRecent).length;
   $("bar").innerHTML =
     `<button class="chip recent ${recentOnly ? "on" : ""}" aria-pressed="${recentOnly}" data-recent>近期更新${nRecent ? " " + nRecent : ""}</button>` +
@@ -576,7 +581,7 @@ function needHtml(co, name) {
 function renderSvc() {
   const byId = Object.fromEntries(DATA.forms.map(f => [f.id, f]));
   const coName = c => ((DATA.sources || []).find(s => s.company === c) || {}).name || c;
-  const cos = Object.keys(SVC.map);
+  const cos = Object.keys(SVC.map).sort(byCoRank);
   let html = `<div class="svc-wrap"><div class="svc-left"><div class="step"><span class="num">1</span>選擇保險公司</div><div class="grid">` +
     cos.map(c => {
       const [zh, en] = splitName(coName(c)), n = DATA.forms.filter(f => f.company === c).length;
@@ -618,7 +623,7 @@ function renderSvc() {
 let LOGIN = { companies: {} }, loginCo = null;
 function renderLogin() {
   const coName = c => ((DATA.sources || []).find(s => s.company === c) || {}).name || c;
-  const cos = Object.keys(LOGIN.companies);
+  const cos = Object.keys(LOGIN.companies).sort(byCoRank);
   let html = `<div class="svc-wrap"><div class="svc-left"><div class="step"><span class="num">1</span>選擇保險公司</div><div class="grid">` +
     cos.map(c => {
       const [zh, en] = splitName(coName(c));
@@ -660,7 +665,7 @@ function shareLogin() {
 let FAQ = { companies: {}, cats: [] }, faqCo = null, faqCat = "全部";
 function renderFaq() {
   const coName = c => ((DATA.sources || []).find(s => s.company === c) || {}).name || c;
-  const cos = Object.keys(FAQ.companies);
+  const cos = Object.keys(FAQ.companies).sort(byCoRank);
   let html = `<div class="svc-wrap"><div class="svc-left"><div class="step"><span class="num">1</span>選擇保險公司</div><div class="grid">` +
     cos.map(c => {
       const [zh, en] = splitName(coName(c));
@@ -850,6 +855,7 @@ function render() {
       return termsFor(w).some(t => hay.includes(t));
     }));
   if (recentOnly) rows.sort((a, b) => b.last_changed.localeCompare(a.last_changed));
+  else rows.sort((a, b) => byCoRank(a.company, b.company));
 
   let html = (!words.length && !recentOnly) ? favBlock(company === "全部" ? "" : company) : "", last = "";
   if (html) html = `<div class="favs">${html}</div>`;
