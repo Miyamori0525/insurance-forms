@@ -1,0 +1,7 @@
+name = "habi-forms-bot"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+BOT_USERNAME = "Habi_I_bot"
