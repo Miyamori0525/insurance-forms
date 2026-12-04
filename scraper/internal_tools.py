@@ -46,7 +46,7 @@ def main():
         if cmd == "update":
             import portal_import
             found = False
-            for co in ("CTF", "AIA", "AXA", "GENERALI", "FWD"):     # 有 portal_js/<公司>_list.js 的公司
+            for co in ("CTF", "AIA", "AXA", "GENERALI", "FWD", "PRU"):     # 有 portal_js/<公司>_list.js 的公司
                 if portal_import.import_company(co) is not None:
                     found = True
             if not found:
