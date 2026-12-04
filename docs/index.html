@@ -331,8 +331,9 @@
   .title .en { display:block; font-size:12.5px; font-weight:400; color:var(--muted); line-height:1.45; margin-top:2px; }
   .tr { display:inline-block; font-size:10.5px; font-weight:600; color:var(--ink-2); border:1px solid var(--line-2); border-radius:5px;
         padding:0 4px; margin-left:6px; vertical-align:2px; }
-  .int-svc { margin-top:-4px; }
-  .int-svc .chip { font-size:13.5px; }
+  .int-seg { margin:0 0 14px; }
+  .pick.svc .nm small { font-weight:400; }
+  #isl .group:first-child { margin-top:4px; }
   .int-hd { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:14px 2px 12px; }
   .int-hd b { font-family:var(--serif); font-size:18px; display:block; }
   .int-hd span { font-size:13px; color:var(--muted); }
@@ -417,6 +418,13 @@ const SVC_IC = {
   "更改保單持有人": '<circle cx="8" cy="8" r="3"/><path d="M3 18.5a5 5 0 0 1 10 0"/><path d="M15 8h6m-2-2 2 2-2 2M21 15h-6m2-2-2 2 2 2"/>',
   "理賠": '<path d="M12 3.5 5 6.3v5.4c0 4.4 2.9 7.5 7 9.3 4.1-1.8 7-4.9 7-9.3V6.3z"/><path d="M12 8.8v6M9 11.8h6"/>',
   "保單復效": '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/><path d="M12 8.5v3.8l2.6 1.6"/>',
+  // 內部文件用到的服務
+  "投保": '<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/><path d="m8.8 14.6 3.6-3.6 1.9 1.9-3.6 3.6H8.8z"/>',
+  "健康／核保問卷": '<path d="M9 4.5h6v2.5H9z"/><path d="M15 5.5h2.5a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V7a1.5 1.5 0 0 1 1.5-1.5H9"/><path d="M12 10.5v6M9 13.5h6"/>',
+  "退保／提取": '<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/><path d="m9.8 12.3 4.4 4.4m0-4.4-4.4 4.4"/>',
+  "稅務聲明": '<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/><path d="m9 16.5 6-6"/><circle cx="9.6" cy="11" r=".9"/><circle cx="14.4" cy="16" r=".9"/>',
+  "保單服務（其他）": '<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/><path d="M9 12.5h6M9 16h4"/>',
+  "其他": '<circle cx="6.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="17.5" cy="12" r="1.3"/>',
 };
 const svcIcon = n => svg(SVC_IC[n] || '<circle cx="12" cy="12" r="7"/>');
 
@@ -716,7 +724,9 @@ function shareQ(n) {
 
 // ===== 內部文件：檔案在 GitHub 上是加密的，輸入共用密碼後才在本機解密（密碼不會傳送出去） =====
 // 加密工具：scraper/encrypt_internal.py
-let INT = null, intKey = null, intCo = "全部", intSvc = "全部", intQ = "", intErr = "", intBusy = false;
+// 內部文件分兩種看法，跟「表格查詢」一樣：依服務查找（選公司→選服務→文件）、全部文件（公司＋搜尋）
+let INT = null, intKey = null, intMode = store.get("intMode") === "all" ? "all" : "svc", intCo = "全部", intSCo = null, intSvc = null,
+  intQ = "", intSQ = "", intErr = "", intBusy = false;
 // 依服務篩選的次序（名稱由 encrypt_internal.py 判斷；舊版資料沒有 svc 就不顯示這一行）
 const INT_SVCS = ["投保", "健康／核保問卷", "理賠", "退保／提取", "變更受益人", "更改保單持有人", "變更聯絡資料",
   "保費繳付", "保單貸款", "保單復效", "稅務聲明", "保單服務（其他）", "其他"];
@@ -761,39 +771,83 @@ function renderInt() {
       ${intErr ? `<div class="int-err" role="alert">${esc(intErr)}</div>` : ""}</div>`;
     return;
   }
-  const cos = [...new Set(INT.files.map(f => f.co))];
+  const cos = [...new Set(INT.files.map(f => f.co))].sort(byCoRank);
   if (intCo !== "全部" && !cos.includes(intCo)) intCo = "全部";
-  const inCo = INT.files.filter(f => intCo === "全部" || f.co === intCo);
-  const svcs = INT_SVCS.filter(s => inCo.some(f => (f.svc || []).includes(s)));
-  if (intSvc !== "全部" && !svcs.includes(intSvc)) intSvc = "全部";
-  $("int").innerHTML = `<div class="int-hd"><div><b>內部文件</b><span>更新於 ${esc(INT.updated)}・共 ${INT.files.length} 份</span></div>` +
-    `<button class="btn" data-intlock>${svg('<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>')}鎖上</button></div>` +
-    `<label class="cq"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>` +
-    `<input id="iq" type="search" placeholder="搜尋文件，如：投保、退保" value="${esc(intQ)}" autocomplete="off" aria-label="搜尋內部文件"></label>` +
-    `<div class="fq-cats">${["全部", ...cos].map(c => `<button class="chip ${c === intCo ? "on" : ""}" aria-pressed="${c === intCo}" data-intco="${esc(c)}">${esc(c === "全部" ? c : splitName(intCoName(c))[0])}</button>`).join("")}</div>` +
-    (svcs.length ? `<div class="fq-cats int-svc" role="group" aria-label="依服務篩選">${["全部", ...svcs].map(s =>
-      `<button class="chip ${s === intSvc ? "on" : ""}" aria-pressed="${s === intSvc}" data-intsvc="${esc(s)}">${esc(s === "全部" ? "全部服務" : s)}</button>`).join("")}</div>` : "") +
-    `<div id="il">${intList()}</div>` +
-    `<div class="hint">${IC.info}<span>這些文件只供團隊內部使用，請勿公開或轉發到團隊以外。文件以保險公司後台最新版本為準，每份文件下方顯示下載日期。</span></div>`;
+  if (intSCo && !cos.includes(intSCo)) { intSCo = null; intSvc = null; }
+  const lockIc = svg('<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>');
+  let html = `<div class="int-hd"><div><b>內部文件</b><span>更新於 ${esc(INT.updated)}・共 ${INT.files.length} 份</span></div>` +
+    `<button class="btn" data-intlock>${lockIc}鎖上</button></div>` +
+    `<div class="seg int-seg" role="group" aria-label="內部文件查詢方式">` +
+    `<button class="st ${intMode === "svc" ? "on" : ""}" aria-pressed="${intMode === "svc"}" data-intmode="svc"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>依服務查找</button>` +
+    `<button class="st ${intMode === "all" ? "on" : ""}" aria-pressed="${intMode === "all"}" data-intmode="all"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/></svg>全部文件</button></div>`;
+  const note = `<div class="hint">${IC.info}<span>這些文件只供團隊內部使用，請勿公開或轉發到團隊以外。文件以保險公司後台最新版本為準，每份文件下方顯示下載日期。</span></div>`;
+  if (intMode === "all") {
+    html += `<label class="cq"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>` +
+      `<input id="iq" type="search" placeholder="搜尋文件，如：投保、退保" value="${esc(intQ)}" autocomplete="off" aria-label="搜尋內部文件"></label>` +
+      `<div class="fq-cats">${["全部", ...cos].map(c => `<button class="chip ${c === intCo ? "on" : ""}" aria-pressed="${c === intCo}" data-intco="${esc(c)}">${esc(c === "全部" ? c : splitName(intCoName(c))[0])}</button>`).join("")}</div>` +
+      `<div id="il">${intList()}</div>` + note;
+    $("int").innerHTML = html;
+    return;
+  }
+  // 依服務查找：1 選公司 → 2 選服務 → 3 文件
+  html += `<div class="svc-wrap"><div class="svc-left"><div class="step"><span class="num">1</span>選擇保險公司</div><div class="grid">` +
+    cos.map(c => {
+      const [zh, en] = splitName(intCoName(c)), n = INT.files.filter(f => f.co === c).length;
+      return `<button class="pick ${c === intSCo ? "on" : ""}" aria-pressed="${c === intSCo}" data-intsco="${esc(c)}"><span class="mono" style="--h:${hueOf(c)}">${esc([...zh][0] || "")}<img src="logos/${esc(c)}.png?v=${LOGO_V}" alt="" onerror="this.remove()"></span>` +
+        `<span class="nm"><b>${esc(zh)}</b><small>${esc([en, n + " 份"].filter(Boolean).join("・"))}</small></span></button>`;
+    }).join("") + `</div>`;
+  if (intSCo) {
+    const inCo = INT.files.filter(f => f.co === intSCo);
+    const svcs = INT_SVCS.filter(s => inCo.some(f => (f.svc || []).includes(s)));
+    if (intSvc && !svcs.includes(intSvc)) intSvc = null;
+    html += `<div class="step"><span class="num">2</span>選擇服務</div><div class="grid">` +
+      svcs.map(n => { const k = inCo.filter(f => (f.svc || []).includes(n)).length;
+        return `<button class="pick svc ${n === intSvc ? "on" : ""}" aria-pressed="${n === intSvc}" data-intsvc="${esc(n)}"><span class="ico">${svcIcon(n)}</span><span class="nm"><span>${esc(n)}</span><small>${k} 份</small></span></button>`; }).join("") + `</div>`;
+  }
+  html += `</div><div class="svc-right">`;
+  if (!(intSCo && intSvc)) {
+    html += `<div class="ph"><div class="ph-steps">
+        <div><span class="ico">${IC.building}</span>選公司</div><span class="ph-arrow">${IC.arrow}</span>
+        <div><span class="ico">${svcIcon("投保")}</span>選服務</div><span class="ph-arrow">${IC.arrow}</span>
+        <div><span class="ico">${IC.doc}</span>取得文件</div></div>
+        <p>請在左邊選擇保險公司和服務，<br>需要的內部文件會顯示在這裡</p></div>`;
+  } else {
+    const total = INT.files.filter(f => f.co === intSCo && (f.svc || []).includes(intSvc)).length;
+    html += `<div class="step res-h"><span class="res-t"><span class="num">3</span><span>${esc(splitName(intCoName(intSCo))[0])}・${esc(intSvc)}</span></span><span class="meta">${total} 份</span></div>`;
+    if (total > 8) html += `<label class="cq"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>` +
+      `<input id="isq" type="search" placeholder="在 ${total} 份中搜尋" value="${esc(intSQ)}" autocomplete="off" aria-label="在結果中搜尋"></label>`;
+    html += `<div id="isl">${intSvcList()}</div>` + note;
+  }
+  $("int").innerHTML = html + `</div></div>`;
 }
-function intList() {
-  const w = norm(intQ.trim()).split(/\s+/).filter(Boolean);
-  const rows = INT.files.filter(f => (intCo === "全部" || f.co === intCo) &&
-    (intSvc === "全部" || (f.svc || []).includes(intSvc)) &&
-    w.every(x => termsFor(x).some(t => norm([f.title, f.zh, f.en, f.cat, (f.svc || []).join(" "), intCoName(f.co)].join(" ")).includes(t))));
-  if (!rows.length) return `<div class="none">${IC.doc}${INT.files.length ? "找不到相關文件，換個關鍵字試試" : "暫時未有內部文件"}</div>`;
+const intMatch = (f, q) => norm(q.trim()).split(/\s+/).filter(Boolean).every(x => termsFor(x).some(t =>
+  norm([f.title, f.zh, f.en, f.cat, (f.svc || []).join(" "), intCoName(f.co)].join(" ")).includes(t)));
+function intCard(f) {
+  return `<div class="card"><div class="doc">${IC.doc}</div><div class="txt"><div class="title">${esc(intTitle(f))}` +
+    (f.tr ? `<span class="tr" title="保險公司只提供英文名稱，中文為意譯">譯名</span>` : "") +
+    (f.en ? `<span class="en">${esc(f.en)}</span>` : "") + `</div>` +
+    `<div class="sub"><span>下載於 ${esc(f.date)}</span><span>・${intSize(f.size)}</span></div></div>` +
+    `<div class="btns"><button class="btn primary" data-intopen="${esc(f.id)}">開啟</button>` +
+    `<div class="acts"><button class="btn" data-intsave="${esc(f.id)}">下載</button></div></div></div>`;
+}
+function intGrouped(rows, withCo) {
   let html = "", last = "";
   for (const f of rows) {
     const g = f.co + "｜" + f.cat;
-    if (g !== last) { html += `<div class="group"><b>${esc(splitName(intCoName(f.co))[0])}</b><span>${esc(f.cat)}</span></div>`; last = g; }
-    html += `<div class="card"><div class="doc">${IC.doc}</div><div class="txt"><div class="title">${esc(intTitle(f))}` +
-      (f.tr ? `<span class="tr" title="保險公司只提供英文名稱，中文為意譯">譯名</span>` : "") +
-      (f.en ? `<span class="en">${esc(f.en)}</span>` : "") + `</div>` +
-      `<div class="sub"><span>下載於 ${esc(f.date)}</span><span>・${intSize(f.size)}</span></div></div>` +
-      `<div class="btns"><button class="btn primary" data-intopen="${esc(f.id)}">開啟</button>` +
-      `<div class="acts"><button class="btn" data-intsave="${esc(f.id)}">下載</button></div></div></div>`;
+    if (g !== last) { html += `<div class="group">${withCo ? `<b>${esc(splitName(intCoName(f.co))[0])}</b>` : ""}<span>${esc(f.cat)}</span></div>`; last = g; }
+    html += intCard(f);
   }
   return html;
+}
+function intSvcList() {
+  const rows = INT.files.filter(f => f.co === intSCo && (f.svc || []).includes(intSvc) && intMatch(f, intSQ));
+  return rows.length ? intGrouped(rows, false) : `<div class="none">${IC.doc}找不到相關文件，換個關鍵字試試</div>`;
+}
+function intList() {
+  const rows = INT.files.filter(f => (intCo === "全部" || f.co === intCo) && intMatch(f, intQ))
+    .map((f, i) => [f, i]).sort((a, b) => byCoRank(a[0].co, b[0].co) || a[1] - b[1]).map(([f]) => f);
+  if (!rows.length) return `<div class="none">${IC.doc}${INT.files.length ? "找不到相關文件，換個關鍵字試試" : "暫時未有內部文件"}</div>`;
+  return intGrouped(rows, true);
 }
 async function intFile(id, save) {
   const f = INT && INT.files.find(x => x.id === id); if (!f) return;
@@ -816,7 +870,7 @@ async function intFile(id, save) {
 // ===== 網址：每一頁有自己的連結（可傳給同事），手機返回鍵會返回上一步 =====
 const VIEWS = ["svc", "all", "login", "faq", "int"];
 function stateHash() {
-  const p = view === "svc" ? [svcCo, svcCo && svcName] : view === "login" ? [loginCo] : view === "faq" ? [faqCo] : view === "int" ? [intCo !== "全部" ? intCo : intSvc !== "全部" && "全部", intSvc !== "全部" && intSvc] : [company !== "全部" && company];
+  const p = view === "svc" ? [svcCo, svcCo && svcName] : view === "login" ? [loginCo] : view === "faq" ? [faqCo] : view === "int" ? (intMode === "all" ? ["all", intCo !== "全部" && intCo] : ["svc", intSCo, intSCo && intSvc]) : [company !== "全部" && company];
   return "#" + [view, ...p.filter(Boolean)].map(encodeURIComponent).join("/");
 }
 function syncHash(replace) {
@@ -824,13 +878,18 @@ function syncHash(replace) {
   if (location.hash !== h) history[replace ? "replaceState" : "pushState"](null, "", h);
 }
 function applyHash() {
-  const [v, a, b] = location.hash.slice(1).split("/").map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
+  const [v, a, b, c] = location.hash.slice(1).split("/").map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
   if (!VIEWS.includes(v)) return false;
   if (v === "svc") { svcCo = SVC.map[a] ? a : null; svcName = svcCo && SVC.services.includes(b) ? b : null; claimQ = ""; }
   if (v === "login") loginCo = LOGIN.companies[a] ? a : null;
   if (v === "faq") { if (faqCo !== a) { faqCat = "全部"; faqQ = ""; } faqCo = FAQ.companies[a] ? a : null; }
   if (v === "all") company = a && DATA.forms.some(f => f.company_name === a) ? a : "全部";
-  if (v === "int") { intCo = a || "全部"; intSvc = b || "全部"; }
+  if (v === "int") {
+    // #int/svc/公司/服務、#int/all/公司（舊連結 #int/公司/服務 當作依服務查找）
+    if (a === "all") { intMode = "all"; intCo = b || "全部"; }
+    else { intMode = "svc"; const [co, sv] = a === "svc" ? [b, c] : [a, b];
+      intSCo = co && co !== "全部" ? co : null; intSvc = intSCo && sv && sv !== "全部" ? sv : null; intSQ = ""; }
+  }
   setView(v, true);
   return true;
 }
@@ -944,8 +1003,16 @@ document.addEventListener("click", e => {
   if (sq) shareQ(+sq.dataset.shareq);
   const ic = e.target.closest("[data-intco]");
   if (ic) { intCo = ic.dataset.intco; renderInt(); syncHash(); }
+  const im = e.target.closest("[data-intmode]");
+  if (im) { intMode = im.dataset.intmode; store.set("intMode", intMode); renderInt(); syncHash(); }
+  const isc = e.target.closest("[data-intsco]");
+  if (isc) { if (intSCo !== isc.dataset.intsco) intSvc = null; intSCo = isc.dataset.intsco; intSQ = ""; renderInt(); syncHash(); }
   const isv = e.target.closest("[data-intsvc]");
-  if (isv) { intSvc = isv.dataset.intsvc; renderInt(); syncHash(); }
+  if (isv) {
+    intSvc = isv.dataset.intsvc; intSQ = ""; renderInt(); syncHash();
+    const step = [...document.querySelectorAll("#int .step")].pop();
+    if (step && innerWidth < 900) step.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   if (e.target.closest("[data-intlock]")) intLock();
   const io = e.target.closest("[data-intopen]"), is = e.target.closest("[data-intsave]");
   if (io) intFile(io.dataset.intopen, false);
@@ -961,6 +1028,7 @@ document.addEventListener("click", e => {
 document.addEventListener("input", e => {
   if (e.target.id === "fq") { faqQ = e.target.value; $("fql").innerHTML = faqList(); return; }
   if (e.target.id === "iq") { intQ = e.target.value; $("il").innerHTML = intList(); return; }
+  if (e.target.id === "isq") { intSQ = e.target.value; $("isl").innerHTML = intSvcList(); return; }
   if (e.target.id !== "cq") return;
   claimQ = e.target.value;
   const items = svcItems(), h = claimHint(items.length);
