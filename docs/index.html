@@ -328,6 +328,11 @@
   #intf input:focus { border-color:var(--gold); }
   #intf .btn { flex:0 0 auto; padding:0 18px; min-height:44px; }
   .int-err { margin-top:10px; font-size:14px; color:var(--new); }
+  .title .en { display:block; font-size:12.5px; font-weight:400; color:var(--muted); line-height:1.45; margin-top:2px; }
+  .tr { display:inline-block; font-size:10.5px; font-weight:600; color:var(--ink-2); border:1px solid var(--line-2); border-radius:5px;
+        padding:0 4px; margin-left:6px; vertical-align:2px; }
+  .int-svc { margin-top:-4px; }
+  .int-svc .chip { font-size:13.5px; }
   .int-hd { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:14px 2px 12px; }
   .int-hd b { font-family:var(--serif); font-size:18px; display:block; }
   .int-hd span { font-size:13px; color:var(--muted); }
@@ -711,7 +716,11 @@ function shareQ(n) {
 
 // ===== 內部文件：檔案在 GitHub 上是加密的，輸入共用密碼後才在本機解密（密碼不會傳送出去） =====
 // 加密工具：scraper/encrypt_internal.py
-let INT = null, intKey = null, intCo = "全部", intQ = "", intErr = "", intBusy = false;
+let INT = null, intKey = null, intCo = "全部", intSvc = "全部", intQ = "", intErr = "", intBusy = false;
+// 依服務篩選的次序（名稱由 encrypt_internal.py 判斷；舊版資料沒有 svc 就不顯示這一行）
+const INT_SVCS = ["投保", "健康／核保問卷", "理賠", "退保／提取", "變更受益人", "更改保單持有人", "變更聯絡資料",
+  "保費繳付", "保單貸款", "保單復效", "稅務聲明", "保單服務（其他）", "其他"];
+const intTitle = f => f.zh || f.title;
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function intDecrypt(key, buf) {
   const u = new Uint8Array(buf);
@@ -754,24 +763,32 @@ function renderInt() {
   }
   const cos = [...new Set(INT.files.map(f => f.co))];
   if (intCo !== "全部" && !cos.includes(intCo)) intCo = "全部";
+  const inCo = INT.files.filter(f => intCo === "全部" || f.co === intCo);
+  const svcs = INT_SVCS.filter(s => inCo.some(f => (f.svc || []).includes(s)));
+  if (intSvc !== "全部" && !svcs.includes(intSvc)) intSvc = "全部";
   $("int").innerHTML = `<div class="int-hd"><div><b>內部文件</b><span>更新於 ${esc(INT.updated)}・共 ${INT.files.length} 份</span></div>` +
     `<button class="btn" data-intlock>${svg('<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>')}鎖上</button></div>` +
     `<label class="cq"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>` +
     `<input id="iq" type="search" placeholder="搜尋文件，如：投保、退保" value="${esc(intQ)}" autocomplete="off" aria-label="搜尋內部文件"></label>` +
     `<div class="fq-cats">${["全部", ...cos].map(c => `<button class="chip ${c === intCo ? "on" : ""}" aria-pressed="${c === intCo}" data-intco="${esc(c)}">${esc(c === "全部" ? c : splitName(intCoName(c))[0])}</button>`).join("")}</div>` +
+    (svcs.length ? `<div class="fq-cats int-svc" role="group" aria-label="依服務篩選">${["全部", ...svcs].map(s =>
+      `<button class="chip ${s === intSvc ? "on" : ""}" aria-pressed="${s === intSvc}" data-intsvc="${esc(s)}">${esc(s === "全部" ? "全部服務" : s)}</button>`).join("")}</div>` : "") +
     `<div id="il">${intList()}</div>` +
     `<div class="hint">${IC.info}<span>這些文件只供團隊內部使用，請勿公開或轉發到團隊以外。文件以保險公司後台最新版本為準，每份文件下方顯示下載日期。</span></div>`;
 }
 function intList() {
   const w = norm(intQ.trim()).split(/\s+/).filter(Boolean);
   const rows = INT.files.filter(f => (intCo === "全部" || f.co === intCo) &&
-    w.every(x => termsFor(x).some(t => norm(f.title + " " + f.cat + " " + intCoName(f.co)).includes(t))));
+    (intSvc === "全部" || (f.svc || []).includes(intSvc)) &&
+    w.every(x => termsFor(x).some(t => norm([f.title, f.zh, f.en, f.cat, (f.svc || []).join(" "), intCoName(f.co)].join(" ")).includes(t))));
   if (!rows.length) return `<div class="none">${IC.doc}${INT.files.length ? "找不到相關文件，換個關鍵字試試" : "暫時未有內部文件"}</div>`;
   let html = "", last = "";
   for (const f of rows) {
     const g = f.co + "｜" + f.cat;
     if (g !== last) { html += `<div class="group"><b>${esc(splitName(intCoName(f.co))[0])}</b><span>${esc(f.cat)}</span></div>`; last = g; }
-    html += `<div class="card"><div class="doc">${IC.doc}</div><div class="txt"><div class="title">${esc(f.title)}</div>` +
+    html += `<div class="card"><div class="doc">${IC.doc}</div><div class="txt"><div class="title">${esc(intTitle(f))}` +
+      (f.tr ? `<span class="tr" title="保險公司只提供英文名稱，中文為意譯">譯名</span>` : "") +
+      (f.en ? `<span class="en">${esc(f.en)}</span>` : "") + `</div>` +
       `<div class="sub"><span>下載於 ${esc(f.date)}</span><span>・${intSize(f.size)}</span></div></div>` +
       `<div class="btns"><button class="btn primary" data-intopen="${esc(f.id)}">開啟</button>` +
       `<div class="acts"><button class="btn" data-intsave="${esc(f.id)}">下載</button></div></div></div>`;
@@ -788,7 +805,7 @@ async function intFile(id, save) {
     if (!r.ok) throw new Error("http");
     const url = URL.createObjectURL(new Blob([await intDecrypt(intKey, await r.arrayBuffer())], { type: f.type }));
     if (w) w.location.href = url;
-    else { const a = document.createElement("a"); a.href = url; a.download = f.title + f.ext; document.body.append(a); a.click(); a.remove(); }
+    else { const a = document.createElement("a"); a.href = url; a.download = intTitle(f) + f.ext; document.body.append(a); a.click(); a.remove(); }
     setTimeout(() => URL.revokeObjectURL(url), 120000);
   } catch (e) {
     if (w) w.close();
@@ -799,7 +816,7 @@ async function intFile(id, save) {
 // ===== 網址：每一頁有自己的連結（可傳給同事），手機返回鍵會返回上一步 =====
 const VIEWS = ["svc", "all", "login", "faq", "int"];
 function stateHash() {
-  const p = view === "svc" ? [svcCo, svcCo && svcName] : view === "login" ? [loginCo] : view === "faq" ? [faqCo] : view === "int" ? [intCo !== "全部" && intCo] : [company !== "全部" && company];
+  const p = view === "svc" ? [svcCo, svcCo && svcName] : view === "login" ? [loginCo] : view === "faq" ? [faqCo] : view === "int" ? [intCo !== "全部" ? intCo : intSvc !== "全部" && "全部", intSvc !== "全部" && intSvc] : [company !== "全部" && company];
   return "#" + [view, ...p.filter(Boolean)].map(encodeURIComponent).join("/");
 }
 function syncHash(replace) {
@@ -813,7 +830,7 @@ function applyHash() {
   if (v === "login") loginCo = LOGIN.companies[a] ? a : null;
   if (v === "faq") { if (faqCo !== a) { faqCat = "全部"; faqQ = ""; } faqCo = FAQ.companies[a] ? a : null; }
   if (v === "all") company = a && DATA.forms.some(f => f.company_name === a) ? a : "全部";
-  if (v === "int") intCo = a || "全部";
+  if (v === "int") { intCo = a || "全部"; intSvc = b || "全部"; }
   setView(v, true);
   return true;
 }
@@ -927,6 +944,8 @@ document.addEventListener("click", e => {
   if (sq) shareQ(+sq.dataset.shareq);
   const ic = e.target.closest("[data-intco]");
   if (ic) { intCo = ic.dataset.intco; renderInt(); syncHash(); }
+  const isv = e.target.closest("[data-intsvc]");
+  if (isv) { intSvc = isv.dataset.intsvc; renderInt(); syncHash(); }
   if (e.target.closest("[data-intlock]")) intLock();
   const io = e.target.closest("[data-intopen]"), is = e.target.closest("[data-intsave]");
   if (io) intFile(io.dataset.intopen, false);

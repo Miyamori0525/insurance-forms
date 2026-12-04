@@ -36,6 +36,62 @@ TYPES = {".pdf": "application/pdf", ".doc": "application/msword",
 CHECK = b"insurance-forms-internal-v1"
 
 
+import re
+
+ZH_TITLES = SRC / ".zh_titles.json"     # 只有英文名稱的表格 → 中文譯名（放在 repo 外，跟文件一樣不公開）
+CJK = re.compile(r"[一-鿿]")
+
+
+def split_title(title: str, co: str, zh_map: dict):
+    """回傳 (中文主標題, 英文副標題, 是否譯名)。官方中英對照的名稱拆開；只有英文的用譯名。"""
+    if not CJK.search(title):
+        zh = zh_map.get(f"{co}|{title}")
+        return (zh, title, True) if zh else (title, "", False)
+    first = CJK.search(title).start()
+    if re.match(r"[A-Za-z0-9]", title):
+        cut = first
+        while cut > 0 and title[cut - 1] in "「『（(【[“\"":
+            cut -= 1
+        en, zh = title[:cut].strip(" -–—_／/"), title[cut:].strip()
+        if len(re.findall(r"[A-Za-z]{2,}", en)) >= 2 and zh:
+            return zh, en, False
+        return title, "", False
+    m = re.search(r"\s[-–—]\s([^一-鿿]*[A-Za-z]{2,}[^一-鿿]*)$", title)
+    if m:
+        return title[:m.start()].strip(), m.group(1).strip(), False
+    return title, "", False
+
+
+# 依服務篩選：按名稱及類別判斷（一份文件可屬多個服務）
+SERVICES = [
+    ("理賠", r"claim|索償|理賠|索賠|賠償|medical certificate|醫療證明|physician|醫生"),
+    ("退保／提取", r"surrender|terminat|withdraw|cancel|退保|終止|提取|提領|取消|退還"),
+    ("變更受益人", r"beneficiar|受益人"),
+    ("更改保單持有人", r"ownership|policy ?owner|policyholder|owner arrangement|保單持有人|轉讓|assignment"),
+    ("變更聯絡資料", r"contact|address|personal (details|particulars)|聯絡|地址|個人資料更改|particulars"),
+    ("保費繳付", r"premium payment|payment method|direct debit|autopay|bank|credit card|payment|payor|cheque|deposit|繳費|繳付|付款|轉賬|轉帳|保費預存|保費儲存|存款|支票|徵費"),
+    ("保單貸款", r"loan|貸款"),
+    ("保單復效", r"reinstat|復效"),
+    ("稅務聲明", r"\bcrs\b|fatca|tax|稅務|common reporting|self-certif|自我證明"),
+    ("健康／核保問卷", r"questionnaire|問卷|health declaration|健康聲明|health certificate|健康證明"),
+]
+NB = r"新生意|新造業務|新業務|核保|投保|application form|申請書|投保書|\bnb\b|proposal"
+
+
+def services_of(text: str, cat: str):
+    out = [name for name, pat in SERVICES if re.search(pat, text, re.I)]   # 只看文件名稱
+    if re.search(r"問卷|questionnaire", cat, re.I) and "健康／核保問卷" not in out:
+        out.append("健康／核保問卷")
+    if re.search(NB, cat, re.I) or re.search(r"投保|application for(m)? .*insurance|insurance application|申請表樣本", text, re.I):
+        if not any(s in out for s in ("理賠",)):
+            out.insert(0, "投保")
+    if re.search(r"索償|理賠|索賠|claim", cat, re.I) and "理賠" not in out:
+        out.insert(0, "理賠")
+    if not out:
+        out = ["保單服務（其他）"] if re.search(r"保單服務|policy service|pos", cat, re.I) else ["其他"]
+    return out
+
+
 def derive(pw: str, salt: bytes) -> bytes:
     return hashlib.pbkdf2_hmac("sha256", pw.encode("utf-8"), salt, ITER, 32)
 
@@ -99,7 +155,8 @@ def main():
         files.append((rel[0], rel[1] if len(rel) > 2 else "其他", p))
 
     (OUT / "f").mkdir(parents=True, exist_ok=True)
-    index, keep = [], set()
+    zh_map = json.loads(ZH_TITLES.read_text("utf-8")) if ZH_TITLES.exists() else {}
+    index, keep, untranslated = [], set(), []
     for co, cat, p in files:
         data = p.read_bytes()
         fid = hmac.new(key, b"id" + data, hashlib.sha256).hexdigest()[:20]
@@ -107,7 +164,11 @@ def main():
         if not target.exists():
             target.write_bytes(seal(key, data))
         keep.add(target.name)
-        index.append({"id": fid, "co": co, "cat": cat, "title": p.stem, "ext": p.suffix.lower(),
+        zh, en, tr = split_title(p.stem, co, zh_map)
+        if not CJK.search(zh):
+            untranslated.append(f"{co}|{p.stem}")
+        index.append({"id": fid, "co": co, "cat": cat, "title": p.stem, "zh": zh, "en": en, "tr": tr,
+                      "svc": services_of(p.stem + " " + zh, cat), "ext": p.suffix.lower(),
                       "type": TYPES[p.suffix.lower()], "size": len(data),
                       "date": time.strftime("%Y-%m-%d", time.localtime(p.stat().st_mtime))})
 
@@ -124,6 +185,10 @@ def main():
     print(f"完成：{len(index)} 份文件已加密，移除舊檔 {removed} 份。")
     for s in skipped:
         print(f"  略過（位置或檔案類型不對）：{s}")
+    if untranslated:
+        print(f"\n有 {len(untranslated)} 份新表格只有英文名稱，網站暫時顯示英文。請叫 Claude 補上中文譯名：")
+        for u in untranslated[:20]:
+            print("  " + u)
 
 
 if __name__ == "__main__":
