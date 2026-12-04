@@ -47,15 +47,41 @@ def _newest(pattern):
     return found
 
 
+def _owned(rec, part):
+    """一間公司可以有幾份清單（例如 AXA 的表格頁 + E-Library，part = "lib"）。
+    每份清單只管自己的記錄（rec 以 "<part>_" 開頭），不會刪走另一份清單的文件。"""
+    if part:
+        return rec.startswith(part + "_")
+    return not any(rec.startswith(p + "_") for p in PARTS)
+
+
+PARTS = ("lib",)   # 已知的額外清單
+
+
 def import_company(co="CTF", log=print):
     """回傳 (新增, 更新, 下架) 數目；找不到清單就回傳 None。"""
-    lists = _newest(f"{co}§list*.json")
-    if not lists:
+    newest = {}
+    for p in _newest(f"{co}§list*.json"):
+        part = json.loads(p.read_text("utf-8")).get("part", "")
+        newest.setdefault(part, p)
+    if not newest:
         return None
-    data = json.loads(lists[0].read_text("utf-8"))
+    total = [0, 0, 0]
+    for part, p in newest.items():
+        res = _import_list(co, json.loads(p.read_text("utf-8")), part, log)
+        total = [a + b for a, b in zip(total, res)]
+    for p in _newest(f"{co}§*"):     # 清走下載資料夾裡的暫存檔
+        try: p.unlink()
+        except OSError: pass
+    return tuple(total)
+
+
+def _import_list(co, data, part, log):
     dest = SRC / co
     man_path = SRC / f".{co.lower()}_manifest.json"
-    manifest = json.loads(man_path.read_text("utf-8")) if man_path.exists() else {}
+    full = json.loads(man_path.read_text("utf-8")) if man_path.exists() else {}
+    manifest = {k: v for k, v in full.items() if _owned(k, part)}
+    others = {k: v for k, v in full.items() if not _owned(k, part)}
     paths = plan_paths(data["rows"])
     dates = {f"{f['rec']}|{f['field']}": r["date"] for r in data["rows"] for f in r["files"]}
     hashes = {f"{f['rec']}|{f['field']}": f["hash"] for r in data["rows"] for f in r["files"] if f.get("hash")}
@@ -107,12 +133,9 @@ def import_company(co="CTF", log=print):
     for d in sorted((p for p in dest.rglob("*") if p.is_dir()), reverse=True):
         if not any(d.iterdir()):
             d.rmdir()
-    man_path.write_text(json.dumps(new_man, ensure_ascii=False, indent=1), "utf-8")
-    for p in _newest(f"{co}§*"):     # 清走下載資料夾裡的暫存檔
-        try: p.unlink()
-        except OSError: pass
+    man_path.write_text(json.dumps({**others, **new_man}, ensure_ascii=False, indent=1), "utf-8")
 
-    log(f"{co}：新增 {added} 份、更新 {updated} 份、下架 {removed} 份")
+    log(f"{co}{'（' + part + '）' if part else ''}：新增 {added} 份、更新 {updated} 份、下架 {removed} 份")
     for m in missing:
         log(f"  ⚠ 找不到下載檔（下次再試）：{m}")
     return added, updated, removed
