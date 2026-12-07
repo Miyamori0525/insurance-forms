@@ -760,7 +760,9 @@ async function intRestore() {
   catch (e) { if (e.name === "OperationError") { store.set("intKey", ""); INT = null; intKey = null; } }
 }
 function intLock() { store.set("intKey", ""); INT = null; intKey = null; intErr = ""; renderInt(); toast("已鎖上內部文件"); }
-const intCoName = c => ((DATA.sources || []).find(s => s.company === c) || {}).name || c;
+// 內部文件專用名稱（跟公開表格頁不同）：FWD 代理人入口的文件屬富衛人壽保險（香港），即前大都會
+const INT_CO_NAMES = { FWD: "富衛（大都會） FWD Life（MetLife）" };
+const intCoName = c => INT_CO_NAMES[c] || ((DATA.sources || []).find(s => s.company === c) || {}).name || c;
 const intSize = n => n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
 function renderInt() {
   if (!INT) {
