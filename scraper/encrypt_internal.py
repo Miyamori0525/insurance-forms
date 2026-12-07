@@ -92,6 +92,47 @@ def services_of(text: str, cat: str):
     return out
 
 
+# 壓縮 PDF（GitHub Pages 網站上限 1 GB）：文字不變，掃描圖片降到 150 dpi；原檔不改，
+# 壓縮結果按原檔內容存在 內部文件/.壓縮暫存/，原檔沒變就沿用，不會重新上載。
+SHRINK_DIR = SRC / ".壓縮暫存"
+
+
+def shrink(data: bytes) -> bytes:
+    key = hashlib.sha256(data).hexdigest()
+    cached = SHRINK_DIR / f"{key}.pdf"
+    if cached.exists():
+        out = cached.read_bytes()
+        return out or data          # 空檔 = 壓縮不划算，用原檔
+    out = b""
+    try:
+        import warnings, pymupdf
+        warnings.filterwarnings("ignore")
+        pymupdf.TOOLS.mupdf_display_errors(False)
+
+        def looks(b):     # 每頁縮細成小圖，用來比對壓縮前後畫面是否一樣
+            d = pymupdf.open(stream=b, filetype="pdf")
+            return [pg.get_pixmap(dpi=18).samples for pg in d]
+
+        def same(a, b):
+            return len(a) == len(b) and all(
+                len(x) == len(y) and sum(abs(p - q) for p, q in zip(x, y)) / max(len(x), 1) < 6 for x, y in zip(a, b))
+
+        ref = looks(data)
+        for lossy in (True, False):     # 先試「圖片降到 150 dpi」，畫面有變就改用只整理結構（不改內容）
+            d = pymupdf.open(stream=data, filetype="pdf")
+            if lossy:
+                d.rewrite_images(dpi_threshold=160, dpi_target=150, quality=75)
+            small = d.tobytes(garbage=4, deflate=True, deflate_images=True, deflate_fonts=True, use_objstms=1)
+            if len(small) < len(data) * 0.95 and same(ref, looks(small)):
+                out = small
+                break
+    except Exception:
+        out = b""
+    SHRINK_DIR.mkdir(exist_ok=True)
+    cached.write_bytes(out)
+    return out or data
+
+
 def derive(pw: str, salt: bytes) -> bytes:
     return hashlib.pbkdf2_hmac("sha256", pw.encode("utf-8"), salt, ITER, 32)
 
@@ -145,9 +186,9 @@ def main():
 
     files, skipped = [], []
     for p in sorted(SRC.rglob("*")):
-        if not p.is_file() or p.name.startswith((".", "~$")):
-            continue
         rel = p.relative_to(SRC).parts
+        if not p.is_file() or any(x.startswith(".") for x in rel) or p.name.startswith("~$"):
+            continue
         ext = p.suffix.lower()
         if len(rel) < 2 or rel[0] not in COMPANIES or ext not in TYPES:
             skipped.append(str(p.relative_to(SRC)))
@@ -157,8 +198,15 @@ def main():
     (OUT / "f").mkdir(parents=True, exist_ok=True)
     zh_map = json.loads(ZH_TITLES.read_text("utf-8")) if ZH_TITLES.exists() else {}
     index, keep, untranslated = [], set(), []
-    for co, cat, p in files:
+    todo = sum(1 for _, _, p in files if p.suffix.lower() == ".pdf")
+    if todo:
+        print(f"正在處理 {len(files)} 份文件（第一次會壓縮 PDF，需要幾分鐘）…")
+    for n, (co, cat, p) in enumerate(files, 1):
         data = p.read_bytes()
+        if p.suffix.lower() == ".pdf":
+            data = shrink(data)
+        if n % 100 == 0:
+            print(f"  {n} / {len(files)}")
         fid = hmac.new(key, b"id" + data, hashlib.sha256).hexdigest()[:20]
         target = OUT / "f" / f"{fid}.bin"
         if not target.exists():
