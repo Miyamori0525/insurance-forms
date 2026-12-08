@@ -1,2 +1,4 @@
 __pycache__/
 *.pyc
+# 內部文件的加密檔放在 Cloudflare R2（scraper/internal_tools.py 上傳），這裡只留本機暫存
+docs/internal/f/
