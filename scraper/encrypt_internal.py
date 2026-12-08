@@ -6,7 +6,7 @@ GitHub 上只會有加密後的亂碼；同事在網站輸入密碼後，才在�
 資料夾結構（放在 repo 外面，避免不小心上載原檔）：
     內部文件/<公司代號>/<類別>/<檔名>.pdf
     例如：內部文件/AIA/投保/投保申請書.pdf
-公司代號：AIA CTF PRU MANULIFE GENERALI HSBC FWD AXA
+公司代號：AIA CTF PRU MANULIFE GENERALI HSBC FWD FWDB AXA（FWD = 前大都會帳號的文件，FWDB = 富衛本身）
 檔名（不含副檔名）就是網站上顯示的名稱；檔案修改日期當作「下載日期」。
 
 用法：
@@ -27,7 +27,7 @@ SRC = ROOT.parent / "內部文件"
 OUT = ROOT / "docs" / "internal"
 META = OUT / "meta.json"
 ITER = 600_000
-COMPANIES = ["AIA", "CTF", "PRU", "MANULIFE", "GENERALI", "HSBC", "FWD", "AXA"]
+COMPANIES = ["AIA", "CTF", "PRU", "MANULIFE", "GENERALI", "HSBC", "FWD", "FWDB", "AXA"]   # FWD = 富衛（大都會）, FWDB = 富衛本身（百慕達）
 TYPES = {".pdf": "application/pdf", ".doc": "application/msword",
          ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
          ".xls": "application/vnd.ms-excel",
