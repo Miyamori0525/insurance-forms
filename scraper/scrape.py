@@ -501,9 +501,14 @@ def send_telegram(text):
             print("Telegram 傳送失敗：", r.status_code, r.text[:200])
 
 
-def build_message(changes, statuses, first_run, total, site_url, new_companies=()):
+def build_message(changes, statuses, first_run, total, site_url, new_companies=(),
+                  retry=False, retried=(), will_retry=False):
     e = html.escape
     lines = []
+    fixed = [s["name"] for s in statuses if s["company"] in retried and s["ok"]]
+    if retry and fixed:
+        lines.append(f"✅ <b>重新抓取成功</b>：{e('、'.join(fixed))}，網站資料已是最新。")
+        lines.append("")
     if first_run:
         lines.append(f"📋 <b>表格系統已建立</b>，目前共收錄 {total} 份表格。")
     else:
@@ -526,9 +531,18 @@ def build_message(changes, statuses, first_run, total, site_url, new_companies=(
             lines += [f"• [{e(f['company_name'])}] {e(f['title'])}" for f in changes["removed"]]
             lines.append("")
     bad = [s for s in statuses if not s["ok"]]
+    if retry:  # 重試時只報告這次重抓的公司
+        bad = [s for s in bad if s["company"] in retried]
     if bad:
-        lines.append("⚠️ <b>以下公司這次抓取失敗，資料可能不是最新：</b>")
+        head = "重新抓取仍然失敗" if retry else "以下公司這次抓取失敗"
+        lines.append(f"⚠️ <b>{head}，資料可能不是最新：</b>")
         lines += [f"• {e(s['name'])}：{e(str(s['error'])[:200])}" for s in bad]
+        if will_retry:
+            lines.append("⏰ 一小時後會自動再抓取一次失敗的公司。")
+        elif retry:
+            lines.append("明天早上會照常再抓取。")
+    while lines and not lines[-1]:
+        lines.pop()
     if lines and site_url:
         lines.append(f"\n👉 {e(site_url)}")
     return "\n".join(lines).strip()
@@ -596,7 +610,15 @@ def main():
     print(f"新增 {len(changes['new'])}、改版 {len(changes['updated'])}、下架 {len(changes['removed'])}")
     new_companies = [s["name"] for s in statuses
                      if s["company"] not in prev_companies and s["count"] and not first_run]
-    msg = build_message(changes, statuses, first_run, len(forms), os.environ.get("SITE_URL", ""), new_companies)
+    # 失敗的公司寫給 GitHub Actions，一小時後只重抓這些（--retry 那次不再排重試）
+    retry = "--retry" in sys.argv
+    failed = [s["company"] for s in statuses if not s["ok"] and (not only or s["company"] in only)]
+    will_retry = bool(failed) and not retry and bool(os.environ.get("GITHUB_OUTPUT"))
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write(f"failed={' '.join(failed) if will_retry else ''}\n")
+    msg = build_message(changes, statuses, first_run, len(forms), os.environ.get("SITE_URL", ""), new_companies,
+                        retry=retry, retried=only or (), will_retry=will_retry)
     # 檢查「服務對應表」引用的表格是否還在（官網換網址時會失效）
     svc_file = os.path.join(ROOT, "docs", "services.json")
     if os.path.exists(svc_file):
