@@ -761,6 +761,7 @@ async function intRestore() {
 }
 function intLock() { store.set("intKey", ""); INT = null; intKey = null; intErr = ""; renderInt(); toast("已鎖上內部文件"); }
 // 內部文件專用名稱（跟公開表格頁不同）：FWD 代理人入口的文件屬富衛人壽保險（香港），即前大都會
+const INT_FILES = "https://habi-forms-files.leobleaz.workers.dev";
 const INT_CO_NAMES = { FWD: "富衛（大都會） FWD Life（MetLife）", FWDB: "富衛 FWD" };
 const intCoName = c => INT_CO_NAMES[c] || ((DATA.sources || []).find(s => s.company === c) || {}).name || c;
 const intSize = n => n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
@@ -874,7 +875,10 @@ async function intFile(id, save) {
   const w = !save && viewable ? window.open("", "_blank") : null;   // 要在按下的一刻開新視窗，否則會被瀏覽器擋
   toast("解密中…");
   try {
-    const r = await fetch(`internal/f/${encodeURIComponent(id)}.bin`);
+    // 加密檔放在 Cloudflare R2（GitHub Pages 只有 1 GB）；連不上時退回舊位置
+    const name = `f/${encodeURIComponent(id)}.bin`;
+    let r = await fetch(`${INT_FILES}/${name}`).catch(() => null);
+    if (!r || !r.ok) r = await fetch(`internal/${name}`);
     if (!r.ok) throw new Error("http");
     const url = URL.createObjectURL(new Blob([await intDecrypt(intKey, await r.arrayBuffer())], { type: f.type }));
     if (w) w.location.href = url;

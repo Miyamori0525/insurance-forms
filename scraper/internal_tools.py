@@ -22,7 +22,72 @@ def git(*args):
     return r.stdout
 
 
+# ── R2：加密檔（docs/internal/f/*.bin）放在 Cloudflare R2，GitHub 只放清單（index.bin / meta.json）──
+NODE = r"C:\Program Files\nodejs\node.exe"
+FILES_DIR = REPO / "files"                       # wrangler.toml（Worker habi-forms-files + R2 綁定）
+WRANGLER = FILES_DIR / "node_modules" / "wrangler" / "bin" / "wrangler.js"
+BUCKET = "habi-forms-internal"
+BLOBS = REPO / "docs" / "internal" / "f"
+SYNCED = REPO.parent / "內部文件" / ".r2_synced.json"   # 已經在 R2 上的檔名（放在 repo 外）
+
+
+def wrangler(*args):
+    r = subprocess.run([NODE, str(WRANGLER), *args], cwd=FILES_DIR, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    return r.returncode, (r.stdout + r.stderr).strip()
+
+
+def r2_sync():
+    """把新的加密檔傳上 R2、刪走已下架的。全部成功才回傳 True（之後才更新網站清單）。"""
+    import json
+    from concurrent.futures import ThreadPoolExecutor
+    if not WRANGLER.exists():
+        raise RuntimeError("找不到 wrangler（repo/files/node_modules）。請叫 Claude 重新安裝。")
+    done = set(json.loads(SYNCED.read_text("utf-8"))) if SYNCED.exists() else set()
+    local = {p.name for p in BLOBS.glob("*.bin")}
+    todo, gone = sorted(local - done), sorted(done - local)
+    if not todo and not gone:
+        return True
+    if todo:
+        print(f"正在把 {len(todo)} 份加密檔傳上雲端儲存（R2）……")
+    failed, count = [], [0]
+
+    def put(name):
+        for attempt in range(3):
+            code, out = wrangler("r2", "object", "put", f"{BUCKET}/f/{name}", "--file", str(BLOBS / name),
+                                 "--content-type", "application/octet-stream", "--remote")
+            if code == 0:
+                return name, None
+        return name, out[-300:]
+
+    def save():
+        SYNCED.write_text(json.dumps(sorted(done)), "utf-8")
+
+    with ThreadPoolExecutor(6) as ex:
+        for name, err in ex.map(put, todo):
+            count[0] += 1
+            if err:
+                failed.append((name, err))
+            else:
+                done.add(name)
+            if count[0] % 50 == 0:
+                save(); print(f"  {count[0]} / {len(todo)}")
+    save()
+    if failed:
+        print(f"\n有 {len(failed)} 份傳不上去，網站暫時不更新（再執行一次會從中斷的地方繼續）。")
+        print("如果一直失敗，請把這個視窗截圖給 Claude：\n  " + failed[0][1])
+        return False
+    for name in gone:                      # 新檔全部上去之後才刪舊檔
+        code, _ = wrangler("r2", "object", "delete", f"{BUCKET}/f/{name}", "--remote")
+        if code == 0:
+            done.discard(name)
+    save()
+    return True
+
+
 def upload(msg):
+    if not r2_sync():
+        return
     git("add", "docs/internal")
     if not subprocess.run([GIT, "diff", "--cached", "--quiet", "--", "docs/internal"], cwd=REPO).returncode:
         print("文件沒有改動，不用上載。")
@@ -53,6 +118,8 @@ def main():
                 print("「下載」資料夾沒有 Claude 下載的後台文件，只會重新加密「內部文件」資料夾。\n")
             encrypt(False)
             upload("更新內部文件")
+        elif cmd == "r2":
+            print("完成。" if r2_sync() else "未完成。")
         elif cmd == "password":
             encrypt(True)
             upload("更換內部文件密碼")

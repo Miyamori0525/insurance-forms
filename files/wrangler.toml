@@ -1,0 +1,9 @@
+name = "habi-forms-files"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+# 內部文件的加密檔（docs/internal/f/*.bin 的內容）放在 R2，GitHub Pages 只放清單
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "habi-forms-internal"
