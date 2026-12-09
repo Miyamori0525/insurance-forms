@@ -54,7 +54,10 @@
       for (const n of names) {
         if (isFile(n)) {
           S.total++;
-          const h = items().find(h => clean(h) === n);
+          // 點開表格後清單會重新載入，可能暫時找不到下一項：等一下再找
+          let h;
+          for (let i = 0; i < 30 && !(h = items().find(h => clean(h) === n)); i++) await sleep(300);
+          if (!h) { S.failed.push(path.join(' - ') + '／' + n + '（找不到項目）'); S.done++; continue; }
           const before = window.__gnlBlob?.at || 0;
           h.click();
           for (let i = 0; i < 60 && (window.__gnlBlob?.at || 0) === before; i++) await sleep(250);
