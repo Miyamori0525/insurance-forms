@@ -1,0 +1,25 @@
+name: 發送群組通知
+
+# 手動執行：把加密設定 NOTIFY_TEXT 的文字發到 Telegram 群組（例如每週內部文件更新清單）。
+# 文字放在加密設定而不是輸入欄，因為這個儲存庫是公開的，輸入欄的內容會出現在執行記錄。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 發送訊息
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          NOTIFY_TEXT: ${{ secrets.NOTIFY_TEXT }}
+        run: python scraper/notify.py
