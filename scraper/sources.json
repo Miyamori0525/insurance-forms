@@ -139,6 +139,7 @@
       "https://www.generali.com.hk/ZH_HK/claims_and_support/form"
     ],
     "browser": "headless",
+    "mute_error": "HTTP 403",
     "wait_ms": 6000,
     "category_ancestor_class": "sub_content",
     "exclude": [],

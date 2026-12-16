@@ -8,6 +8,8 @@ sources.json 每家公司的設定：
   include / exclude  網址或名稱包含這些字才收錄／就不收錄（不分大小寫）
   path_categories  網址包含某段字 → 指定分類
   category_map     官網分類名稱 → 統一分類名稱
+  mute_error       抓取失敗的原因包含這段字時，不發群組訊息、也不重試（已知官網會擋、改為人手核對時用）；
+                   網站上仍會顯示「更新失敗」的提示，其他原因的失敗照常通知
 """
 import datetime, hashlib, html, json, os, re, sys, time
 from urllib.parse import urljoin, urlparse, unquote
@@ -501,6 +503,12 @@ def send_telegram(text):
             print("Telegram 傳送失敗：", r.status_code, r.text[:200])
 
 
+def is_muted(status, sources):
+    """已知的失敗（sources.json 的 mute_error）：不通知、不重試。"""
+    mute = next((s.get("mute_error") for s in sources if s["company"] == status["company"]), None)
+    return bool(mute) and not status["ok"] and mute in str(status.get("error") or "")
+
+
 def build_message(changes, statuses, first_run, total, site_url, new_companies=(),
                   retry=False, retried=(), will_retry=False):
     e = html.escape
@@ -612,12 +620,16 @@ def main():
                      if s["company"] not in prev_companies and s["count"] and not first_run]
     # 失敗的公司寫給 GitHub Actions，一小時後只重抓這些（--retry 那次不再排重試）
     retry = "--retry" in sys.argv
-    failed = [s["company"] for s in statuses if not s["ok"] and (not only or s["company"] in only)]
+    muted = [s["company"] for s in statuses if is_muted(s, sources)]
+    if muted:
+        print("已知失敗，不通知也不重試：", "、".join(muted))
+    failed = [s["company"] for s in statuses
+              if not s["ok"] and s["company"] not in muted and (not only or s["company"] in only)]
     will_retry = bool(failed) and not retry and bool(os.environ.get("GITHUB_OUTPUT"))
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
             f.write(f"failed={' '.join(failed) if will_retry else ''}\n")
-    msg = build_message(changes, statuses, first_run, len(forms), os.environ.get("SITE_URL", ""), new_companies,
+    msg = build_message(changes, [s for s in statuses if s["company"] not in muted], first_run, len(forms), os.environ.get("SITE_URL", ""), new_companies,
                         retry=retry, retried=only or (), will_retry=will_retry)
     # 檢查「服務對應表」引用的表格是否還在（官網換網址時會失效）
     svc_file = os.path.join(ROOT, "docs", "services.json")
