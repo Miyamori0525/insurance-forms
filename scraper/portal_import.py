@@ -123,10 +123,11 @@ def _import_list(co, data, part, log):
                 old = {**old, "path": want}
             new_man[k] = old
 
+    in_use = {v["path"] for v in new_man.values()}     # 新版換了記錄編號但名稱一樣：不要把剛放好的新檔當舊檔刪走
     for k, old in manifest.items():
         if k not in paths:
             p = dest / old["path"]
-            if p.exists():
+            if old["path"] not in in_use and p.exists():
                 p.unlink()
             removed += 1
 
