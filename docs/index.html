@@ -1089,15 +1089,18 @@ Promise.all([
   fetch("services.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({ services: [], map: {} })),
   fetch("login.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({ companies: {} })),
   fetch("faq.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({ companies: {}, cats: [] })),
-  fetch("needs.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({ services: {} }))
-]).then(([d, sv, lg, fq, nd]) => {
+  fetch("needs.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({ services: {} })),
+  fetch("hand_checked.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({}))
+]).then(([d, sv, lg, fq, nd, hc]) => {
   DATA = d; SVC = sv; LOGIN = lg; FAQ = fq; NEEDS = nd;
   fixFavs();
   faqCo = FAQ.companies[store.get("faqCo")] ? store.get("faqCo") : null;
   loginCo = LOGIN.companies[store.get("loginCo")] ? store.get("loginCo") : null;
   svcCo = SVC.map[store.get("svcCo")] ? store.get("svcCo") : null;
   svcName = svcCo && SVC.services.includes(store.get("svcName")) ? store.get("svcName") : null;
-  const bad = (d.sources || []).filter(s => !s.ok);
+  // 官網擋住自動抓取的公司，改為每週人手核對（hand_checked.json）：10 天內核對過就不顯示提示，太久沒核對會再出現
+  const handOk = c => { const days = (Date.now() - new Date(hc[c] + "T00:00:00+08:00")) / 864e5; return days >= 0 && days < 10; };
+  const bad = (d.sources || []).filter(s => !s.ok && !handOk(s.company));
   if (bad.length) $("warn").innerHTML = `<div class="warn">${IC.warn}<span>${bad.map(s => esc(s.name)).join("、")} 最近一次更新失敗，顯示的可能不是最新版本，請以官網為準。</span></div>`;
   showChecked(d.generated_at);
   if (!applyHash()) setView(Object.keys(SVC.map).length ? "svc" : "all", true);
