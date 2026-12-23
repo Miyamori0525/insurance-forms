@@ -356,6 +356,8 @@
   }
   /* 手機橫放時高度太少，篩選列和搜尋框不固定，改用「回到頂部」 */
   @media (max-height: 500px) { .bar, .tools, .search { position:relative; top:auto; } }
+  /* 同名表格的分別 */
+  .var { font-size:13.5px; font-weight:600; line-height:1.5; color:var(--gold-ink); margin-top:3px; overflow-wrap:anywhere; }
   /* 回到頂部 */
   .totop { position:fixed; right:calc(env(safe-area-inset-right) + 16px); bottom:calc(env(safe-area-inset-bottom) + 20px); z-index:6; width:48px; height:48px;
            display:grid; place-items:center; border-radius:50%; border:1px solid var(--line-2); background:var(--paper); color:var(--ink);
@@ -496,7 +498,45 @@ let FAVS = (() => { try { return JSON.parse(store.get("favs") || "[]"); } catch 
 // 記住每份常用表格的公司和名稱，萬一保險公司改了網址，也認得出是哪一份
 let FAV_META = (() => { try { return JSON.parse(store.get("favMeta") || "{}") || {}; } catch (e) { return {}; } })();
 const isFav = id => FAVS.includes(id);
-const metaOf = f => ({ co: f.company, c: f.company_name, t: f.title });
+const metaOf = f => ({ co: f.company, c: f.company_name, t: f.title, n: noteOf(f) });
+// ===== 同名表格：官網有些表格名稱一樣、內容不同，要標明分別（說明在 variants.json，人手整理） =====
+let VARS = {}, SAME = {};
+const sameKey = f => f.company + "｜" + f.title;
+const noteOf = f => { const v = VARS[f.id]; return v && (!v.sha || (f.sha256 || "").startsWith(v.sha)) ? v.note : ""; };
+// 沒有人手說明的同名表格：分類不同就顯示分類，否則顯示檔案名稱
+function varOf(f) {
+  const g = SAME[sameKey(f)] || [];
+  if (g.length < 2) return "";
+  const n = noteOf(f); if (n) return n;
+  if (g.filter(x => x.category === f.category).length === 1) return `官網「${f.category}」分類`;
+  let name = f.filename || ""; try { name = decodeURIComponent(name); } catch (e) {}
+  return "檔案：" + name;
+}
+// 分享用：只附上適用範圍，不附「建議用這份」這類團隊提示
+const shareTitle = f => varOf(f) && noteOf(f) && !VARS[f.id].sha ? `${f.title}（${noteOf(f)}）` : f.title;
+const fullTitle = f => f.title + (varOf(f) ? `（${varOf(f)}）` : "");
+// 官網把同一個檔案放了幾次（公司、名稱、分類、內容完全一樣）：只留一份，舊的常用和服務對應也指向留下的那份
+function mergeSame() {
+  const used = new Set(Object.values(SVC.map).flatMap(m => Object.values(m)).flat().map(([id]) => id));
+  const keep = {}, alias = {};
+  for (const f of DATA.forms) {
+    if (!f.sha256) continue;
+    const k = [f.company, f.title, f.category, f.sha256].join("｜"), o = keep[k];
+    if (!o) { keep[k] = f; continue; }
+    const [a, b] = used.has(f.id) && !used.has(o.id) ? [f, o] : [o, f];
+    if (b.last_changed < a.last_changed) a.last_changed = b.last_changed;
+    keep[k] = a; alias[b.id] = a.id;
+    for (const x in alias) if (alias[x] === b.id) alias[x] = a.id;
+  }
+  DATA.forms = DATA.forms.filter(f => !alias[f.id]);
+  for (const m of Object.values(SVC.map)) for (const n in m) {
+    const seen = new Set();
+    m[n] = m[n].map(([id, ...x]) => [alias[id] || id, ...x]).filter(([id]) => !seen.has(id) && seen.add(id));
+  }
+  FAVS = [...new Set(FAVS.map(id => alias[id] || id))];
+  SAME = {};
+  for (const f of DATA.forms) (SAME[sameKey(f)] ??= []).push(f);
+}
 function saveFavs() { store.set("favs", JSON.stringify(FAVS)); store.set("favMeta", JSON.stringify(FAV_META)); }
 function toggleFav(id) {
   const f = DATA.forms.find(x => x.id === id);
@@ -513,7 +553,7 @@ function fixFavs() {
     if (byId[id]) { FAV_META[id] = metaOf(byId[id]); return id; }
     const m = FAV_META[id];
     if (!m) return id;
-    const g = DATA.forms.find(x => x.company === m.co && x.title === m.t && !FAVS.includes(x.id));
+    const g = DATA.forms.find(x => x.company === m.co && x.title === m.t && noteOf(x) === (m.n || "") && !FAVS.includes(x.id));   // 同名但用途不同的不會自動換
     if (!g) return id;
     delete FAV_META[id]; FAV_META[g.id] = metaOf(g); moved++;
     return g.id;
@@ -525,7 +565,7 @@ function fixFavs() {
 }
 function goneCard(id, m) {
   return `<div class="card gone"><div class="txt">
-      <div class="title"><span class="chk">已下架</span>${esc(m.t)}</div>
+      <div class="title"><span class="chk">已下架</span>${esc(m.t)}</div>${m.n ? `<div class="var">${esc(m.n)}</div>` : ""}
       <div class="note">官網已移除或改名這份表格，請到「全部表格」找新版，再重新加入常用</div>
       <div class="sub"><span class="co">${esc(m.c)}</span></div>
     </div><div class="btns">
@@ -537,7 +577,7 @@ function goneCard(id, m) {
 function card(f, pre = "", extra = "", flag = "") {
   const on = isFav(f.id), lab = on ? "從常用移除" : "加入常用";
   return `<div class="card"><div class="doc">${IC.doc}</div><div class="txt">
-      <div class="title">${flag}${isRecent(f) ? '<span class="badge">新版</span>' : ""}${esc(f.title)}</div>
+      <div class="title">${flag}${isRecent(f) ? '<span class="badge">新版</span>' : ""}${esc(f.title)}</div>${varOf(f) ? `<div class="var">${esc(varOf(f))}</div>` : ""}
       ${extra}
       <div class="sub">${pre}<span>更新於 ${esc(f.last_changed)}</span></div>
     </div><div class="btns">
@@ -577,7 +617,7 @@ function svcItems() {
     const alt = x => CLAIM_SYN[x] || [x];
     const main = f => /申請|索償|賠償|索賠/.test(f.title) ? 0 : 1;   // 主要的申請表排前面，醫生報告等附件排後面
     return DATA.forms.filter(f => f.company === svcCo && f.category === "賠償")
-      .filter(f => w.every(x => alt(x).some(y => norm(f.title).includes(norm(y)))))
+      .filter(f => w.every(x => alt(x).some(y => norm(fullTitle(f)).includes(norm(y)))))
       .map((f, i) => [f, i]).sort((a, b) => main(a[0]) - main(b[0]) || a[1] - b[1]).map(([f]) => [f.id, "ok", ""]);
   }
   return ((SVC.map[svcCo] || {})[svcName] || []).filter(([id]) => byId[id]);
@@ -976,7 +1016,7 @@ function render() {
     (company === "全部" || f.company_name === company) &&
     (!recentOnly || isRecent(f)) &&
     words.every(w => {
-      const hay = norm(f.title + " " + f.category + " " + f.filename + " " + f.company_name);
+      const hay = norm(fullTitle(f) + " " + f.category + " " + f.filename + " " + f.company_name);
       return termsFor(w).some(t => hay.includes(t));
     }));
   if (recentOnly) rows.sort((a, b) => b.last_changed.localeCompare(a.last_changed));
@@ -1002,13 +1042,13 @@ async function shareText(title, text) {
 }
 function shareOne(id) {
   const f = DATA.forms.find(x => x.id === id); if (!f) return;
-  shareText(f.title, `${f.company_name}｜${f.title}\n${f.url}`);
+  shareText(f.title, `${f.company_name}｜${shareTitle(f)}\n${f.url}`);
 }
 function shareAll() {
   const byId = Object.fromEntries(DATA.forms.map(f => [f.id, f]));
   const coName = ((DATA.sources || []).find(s => s.company === svcCo) || {}).name || svcCo;
   const items = svcItems();
-  const lines = items.map(([id, st], i) => `${i + 1}. ${byId[id].title}${st === "check" ? "（如適用）" : ""}\n${byId[id].url}`);
+  const lines = items.map(([id, st], i) => `${i + 1}. ${shareTitle(byId[id])}${st === "check" ? "（如適用）" : ""}\n${byId[id].url}`);
   const n = needOf(svcCo, svcName);
   const need = n && n.list.length ? `\n\n另需附上：\n${n.list.map(x => "・" + x).join("\n")}` : "";
   shareText(`${coName} ${svcName}`, `${coName}・${svcName}${svcName === CLAIM && claimQ.trim() ? "（" + claimQ.trim() + "）" : ""} 需要的表格：\n\n${lines.join("\n\n")}${need}`);
@@ -1153,9 +1193,11 @@ Promise.all([
   fetch("login.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({ companies: {} })),
   fetch("faq.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({ companies: {}, cats: [] })),
   fetch("needs.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({ services: {} })),
-  fetch("hand_checked.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({}))
-]).then(([d, sv, lg, fq, nd, hc]) => {
-  DATA = d; SVC = sv; LOGIN = lg; FAQ = fq; NEEDS = nd;
+  fetch("hand_checked.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({})),
+  fetch("variants.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({}))
+]).then(([d, sv, lg, fq, nd, hc, vr]) => {
+  DATA = d; SVC = sv; LOGIN = lg; FAQ = fq; NEEDS = nd; VARS = vr.forms || {};
+  mergeSame();
   fixFavs();
   faqCo = FAQ.companies[store.get("faqCo")] ? store.get("faqCo") : null;
   loginCo = LOGIN.companies[store.get("loginCo")] ? store.get("loginCo") : null;
