@@ -19,8 +19,8 @@
   :root {
     --bg:#f4f1ea; --paper:#fffdf9; --ink:#17212e; --ink-2:#465163; --muted:#636a78;
     --line:#e7e1d4; --line-2:#d8cfbc; --hd:#14243a; --hd-2:#1d3352;
-    --pri:#1a2f4b; --pri-ink:#fff; --gold:#b48a4a; --gold-2:#d9bd86; --gold-soft:#f5ecdb;
-    --new:#c2410c; --warn:#9a5a06; --warn-bg:#fcf3e3; --warn-line:#efd6a8; --star:#d39b1c;
+    --pri:#1a2f4b; --pri-ink:#fff; --gold:#b48a4a; --gold-2:#d9bd86; --gold-soft:#f5ecdb; --gold-ink:#7a5518;
+    --new:#c2410c; --new-ink:#fff; --warn:#9a5a06; --warn-bg:#fcf3e3; --warn-line:#efd6a8; --star:#d39b1c;
     --shadow:0 1px 2px rgba(20,36,58,.05), 0 6px 18px rgba(20,36,58,.06);
     --shadow-up:0 2px 4px rgba(20,36,58,.06), 0 12px 28px rgba(20,36,58,.10);
     --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
@@ -31,8 +31,8 @@
     :root:not([data-theme="light"]) {
       --bg:#0e141c; --paper:#161f2a; --ink:#ebe6db; --ink-2:#bdb9b0; --muted:#8b919b;
       --line:#243040; --line-2:#334356; --hd:#0a111b; --hd-2:#14223a;
-      --pri:#d9bd86; --pri-ink:#1a1408; --gold:#d9bd86; --gold-2:#e8d2a6; --gold-soft:#2a2418;
-      --new:#f08a4b; --warn:#f0bf6a; --warn-bg:#2a2010; --warn-line:#4d3a17; --star:#f2c14e;
+      --pri:#d9bd86; --pri-ink:#1a1408; --gold:#d9bd86; --gold-2:#e8d2a6; --gold-soft:#2a2418; --gold-ink:#d9bd86;
+      --new:#f08a4b; --new-ink:#1a1408; --warn:#f0bf6a; --warn-bg:#2a2010; --warn-line:#4d3a17; --star:#f2c14e;
       --shadow:0 1px 2px rgba(0,0,0,.3); --shadow-up:0 8px 24px rgba(0,0,0,.4);
       color-scheme:dark;
     }
@@ -40,8 +40,8 @@
   :root[data-theme="dark"] {
       --bg:#0e141c; --paper:#161f2a; --ink:#ebe6db; --ink-2:#bdb9b0; --muted:#8b919b;
       --line:#243040; --line-2:#334356; --hd:#0a111b; --hd-2:#14223a;
-      --pri:#d9bd86; --pri-ink:#1a1408; --gold:#d9bd86; --gold-2:#e8d2a6; --gold-soft:#2a2418;
-      --new:#f08a4b; --warn:#f0bf6a; --warn-bg:#2a2010; --warn-line:#4d3a17; --star:#f2c14e;
+      --pri:#d9bd86; --pri-ink:#1a1408; --gold:#d9bd86; --gold-2:#e8d2a6; --gold-soft:#2a2418; --gold-ink:#d9bd86;
+      --new:#f08a4b; --new-ink:#1a1408; --warn:#f0bf6a; --warn-bg:#2a2010; --warn-line:#4d3a17; --star:#f2c14e;
       --shadow:0 1px 2px rgba(0,0,0,.3); --shadow-up:0 8px 24px rgba(0,0,0,.4);
       color-scheme:dark;
   }
@@ -109,7 +109,7 @@
   .chip:hover { border-color:var(--gold); color:var(--ink); }
   .chip.on { background:var(--pri); border-color:var(--pri); color:var(--pri-ink); }
   .chip.recent { color:var(--new); border-color:color-mix(in srgb, var(--new) 35%, var(--line-2)); }
-  .chip.recent.on { background:var(--new); border-color:var(--new); color:#fff; }
+  .chip.recent.on { background:var(--new); border-color:var(--new); color:var(--new-ink); }
 
   /* ===== 主要區塊 ===== */
   main { max-width:760px; margin:0 auto; padding:6px 14px 48px; }
@@ -153,7 +153,7 @@
   .title { font-size:16px; line-height:1.45; word-break:break-word; font-weight:500; }
   .sub { font-size:13px; color:var(--muted); margin-top:5px; display:flex; flex-wrap:wrap; align-items:center; gap:6px; overflow-wrap:anywhere; }
   .badge, .chk { display:inline-block; font-size:11px; font-weight:700; border-radius:6px; padding:1px 6px; margin-right:6px; vertical-align:2px; letter-spacing:.5px; }
-  .badge { color:#fff; background:var(--new); }
+  .badge { color:var(--new-ink); background:var(--new); }
   .chk { color:var(--warn); background:var(--warn-bg); border:1px solid var(--warn-line); }
   .co { display:inline-block; font-size:11px; color:var(--ink-2); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:0 6px; }
   .note { font-size:12.5px; color:var(--ink-2); margin-top:6px; line-height:1.5; padding-left:9px; border-left:2px solid var(--gold-2); }
@@ -166,7 +166,7 @@
   .btn svg.i { width:16px; height:16px; }
   .btn.primary { background:var(--pri); border-color:var(--pri); color:var(--pri-ink); font-weight:600; }
   .btn.primary:hover { filter:brightness(1.12); }
-  .btn.gold { background:linear-gradient(180deg, #d3b47a, #b48a4a); border-color:#a97f40; color:#fff; font-weight:600; text-shadow:0 1px 0 rgba(0,0,0,.12); }
+  .btn.gold { background:linear-gradient(180deg, #d3b47a, #b48a4a); border-color:#a97f40; color:#1f1503; font-weight:600; }
   .btn.gold:hover { filter:brightness(1.06); }
   .acts .btn { flex:1; padding:7px 4px; gap:3px; }
   .acts .fav { flex:0 0 36px; }
@@ -254,7 +254,7 @@
   /* ===== 客戶登入教學 ===== */
   .lg { background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:16px; box-shadow:var(--shadow); }
   .lg-plat { font-family:var(--serif); font-size:17px; font-weight:700; letter-spacing:.5px; margin:0 0 12px; }
-  .lg h3 { font-size:13px; font-weight:700; color:var(--gold); letter-spacing:1px; margin:16px 0 8px; }
+  .lg h3 { font-size:13px; font-weight:700; color:var(--gold-ink); letter-spacing:1px; margin:16px 0 8px; }
   .lg h3:first-of-type { margin-top:0; }
   .lg-need { display:flex; flex-wrap:wrap; gap:6px; }
   .lg-need span { font-size:13px; background:var(--gold-soft); color:var(--ink); border-radius:8px; padding:4px 9px; }
@@ -283,7 +283,7 @@
   .qa .ans { padding:0 14px 13px; font-size:15.5px; line-height:1.65; color:var(--ink-2); }
   .qa .ans-f { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-top:10px; }
   .qa .ans-f a.src { font-size:12.5px; color:var(--muted); text-decoration:none; display:inline-flex; align-items:center; gap:4px; }
-  .qa .ans-f a.src:hover { color:var(--gold); }
+  .qa .ans-f a.src:hover { color:var(--gold-ink); }
   .qa .ans-f a.src svg.i { width:13px; height:13px; }
   .qa .ans-f .btn { padding:6px 11px; font-size:13px; }
   .fq-src { font-size:12.5px; color:var(--ink-2); margin:0 0 12px; line-height:1.5; padding-left:9px; border-left:2px solid var(--gold-2); }
@@ -312,7 +312,7 @@
   .inst .row { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
   .inst .x { flex:0 0 auto; border:0; background:none; color:var(--muted); cursor:pointer; padding:4px; margin:-4px -4px 0 0; min-height:0; }
   .inst .x svg.i { width:18px; height:18px; }
-  .lnk { border:0; background:none; color:var(--gold); font:inherit; text-decoration:underline; text-underline-offset:3px; cursor:pointer; padding:6px; }
+  .lnk { border:0; background:none; color:var(--gold-ink); font:inherit; text-decoration:underline; text-underline-offset:3px; cursor:pointer; padding:6px; }
   #toast { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 28px); transform:translate(-50%, 8px); background:rgba(20,36,58,.94);
            color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; opacity:0; transition:opacity .2s, transform .2s; pointer-events:none;
            box-shadow:0 8px 24px rgba(0,0,0,.2); z-index:9; white-space:nowrap; }
@@ -345,10 +345,34 @@
     #il > * { min-width:0; }
     #il .group { margin:22px 4px 2px; }
   }
+  /* ===== 全部表格：搜尋框捲動時固定在公司篩選列下面 ===== */
+  main:focus, header:focus { outline:none; }
+  .tools { position:sticky; top:calc(var(--hh,108px) + var(--bh,61px)); z-index:3; background:var(--bg); padding:8px 0; margin:6px 0 0; }
+  @media (max-width: 899px) {
+    /* 手機只固定搜尋框，份數那一行照常捲走 */
+    .tools { display:contents; }
+    .search { position:sticky; top:calc(var(--hh,108px) + var(--bh,61px)); z-index:3; background:var(--bg); margin:6px -14px 0; padding:8px 14px; }
+    .search svg { left:27px; }
+  }
+  /* 手機橫放時高度太少，篩選列和搜尋框不固定，改用「回到頂部」 */
+  @media (max-height: 500px) { .bar, .tools, .search { position:relative; top:auto; } }
+  /* 回到頂部 */
+  .totop { position:fixed; right:calc(env(safe-area-inset-right) + 16px); bottom:calc(env(safe-area-inset-bottom) + 20px); z-index:6; width:48px; height:48px;
+           display:grid; place-items:center; border-radius:50%; border:1px solid var(--line-2); background:var(--paper); color:var(--ink);
+           box-shadow:var(--shadow-up); cursor:pointer; }
+  .totop:hover { border-color:var(--gold); }
+  /* 按鈕和輸入框至少 44px 高 */
+  .inst .x { width:44px; height:44px; padding:0; margin:-10px -10px 0 0; display:grid; place-items:center; }
+  @media (max-width: 899px) {
+    .st, .chip, .lnk, #q, .cq input { min-height:44px; }
+    .chip { min-width:44px; }
+    .qa .ans-f a.src { min-height:44px; padding:0 8px 0 0; }
+    .need small a { display:inline-block; padding:13px 6px; margin:-13px -6px; }
+  }
 </style>
 </head>
 <body>
-<header id="hd"><div class="hd-in">
+<header id="hd" tabindex="-1"><div class="hd-in">
   <div class="brand">
     <svg class="logo" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M16 3.5 6 7.2v7.6c0 6.4 4.2 10.8 10 13.2 5.8-2.4 10-6.8 10-13.2V7.2z"/><path d="M11.5 13h9M11.5 16.8h9M11.5 20.6h5.5"/>
@@ -368,7 +392,7 @@
   <button class="st" data-view="all"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/></svg>全部表格</button>
 </div></nav>
 <div class="bar" id="bar" hidden></div>
-<main>
+<main id="main" tabindex="-1">
   <div id="warn"></div>
   <div id="inst" hidden></div>
   <div id="svc"></div>
@@ -385,6 +409,7 @@
   <div id="list"></div>
   <div class="checked" id="checked" hidden></div>
 </main>
+<button class="totop" id="totop" type="button" aria-label="回到頂部" title="回到頂部" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
 <div id="toast" role="status"></div>
 <script>
 const RECENT_DAYS = 30;
@@ -937,8 +962,8 @@ function setView(v, fromHash) {
   $("faq").hidden = v !== "faq";
   $("int").hidden = v !== "int";
   $("list").hidden = v !== "all";
-  fixBar();
   rerender();
+  fixBar();
   if (!fromHash) syncHash();
 }
 function rerender() {
@@ -991,10 +1016,24 @@ function shareAll() {
 let toastT;
 function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 1800); }
 
+// 重繪之後，把鍵盤焦點放回剛才按的那個按鈕（按鈕已消失就放到主要內容），不用由頁頂重新開始
+function focusKeeper() {
+  const el = document.activeElement;
+  if (!el || el === document.body) return () => {};
+  const at = [...el.attributes].find(a => a.name.startsWith("data-"));
+  const sel = at && `[${at.name}="${CSS.escape(at.value)}"]`;
+  const n = sel ? [...document.querySelectorAll(sel)].indexOf(el) : -1;
+  return () => {
+    if (el.isConnected && el.getClientRects().length) return;
+    const same = sel ? [...document.querySelectorAll(sel)].filter(x => x.getClientRects().length) : [];
+    (same[n] || same[0] || $("main")).focus({ preventScroll: true });
+  };
+}
 document.addEventListener("click", e => {
+  const refocus = focusKeeper();
   const c = e.target.closest("[data-co]"), r = e.target.closest("[data-recent]"), s = e.target.closest("[data-share]");
-  if (c) { company = c.dataset.co; renderBar(); render(); syncHash(); }
-  if (r) { recentOnly = !recentOnly; renderBar(); render(); }
+  if (c) { company = c.dataset.co; const x = $("bar").scrollLeft; renderBar(); $("bar").scrollLeft = x; render(); syncHash(); scrollTo(0, 0); }
+  if (r) { recentOnly = !recentOnly; renderBar(); render(); scrollTo(0, 0); }
   if (s) shareOne(s.dataset.share);
   if (e.target.closest("[data-shareall]")) shareAll();
   const fv = e.target.closest("[data-fav]");
@@ -1008,6 +1047,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-instgo]") && installEvt) { installEvt.prompt(); installEvt = null; $("inst").hidden = true; }
   const t = e.target.closest("[data-view]"), sc = e.target.closest("[data-svcco]"), sv = e.target.closest("[data-svc]");
   if (t) setView(t.dataset.view === "forms" ? (store.get("sub") === "all" ? "all" : "svc") : t.dataset.view);
+  if (t) { jumpPending = false; scrollTo(0, 0); }   // 換分頁一律由頁頂開始
   const lc = e.target.closest("[data-loginco]");
   if (lc) {
     loginCo = lc.dataset.loginco; store.set("loginCo", loginCo); renderLogin(); syncHash();
@@ -1051,6 +1091,7 @@ document.addEventListener("click", e => {
     const step = [...document.querySelectorAll(".step")].pop();
     if (step && innerWidth < 900) step.scrollIntoView({ behavior: "smooth", block: "start" });
   }
+  refocus();
 });
 document.addEventListener("input", e => {
   if (e.target.id === "fq") { faqQ = e.target.value; $("fql").innerHTML = faqList(); return; }
@@ -1072,17 +1113,39 @@ document.addEventListener("submit", async e => {
   try { await intUnlock(pw); }
   catch (err) { intErr = err.name === "OperationError" ? "密碼不正確，請再試一次" : err.message === "noindex" ? "暫時未有內部文件" : "解鎖失敗，請檢查網絡"; }
   intBusy = false; renderInt();
-  if (intErr) $("intpw").focus();
+  if (intErr) $("intpw").focus(); else { $("main").focus({ preventScroll: true }); jumpToResult(); }
 });
-$("q").addEventListener("input", () => { if (view !== "all" && $("q").value.trim()) setView("all"); else render(); });
-const fixBar = () => document.documentElement.style.setProperty("--hh", $("hd").offsetHeight + "px");
+$("q").addEventListener("input", () => { if (view !== "all" && $("q").value.trim()) setView("all"); else render(); scrollTo(0, 0); });
+const fixBar = () => {
+  const st = document.documentElement.style;
+  st.setProperty("--hh", $("hd").offsetHeight + "px");
+  st.setProperty("--bh", $("bar").offsetHeight + "px");
+};
 addEventListener("resize", fixBar); fixBar();
 // 手機往下滑時收起標題，讓表格多露出一點
 addEventListener("scroll", () => {
   const hd = $("hd"), y = scrollY;
   if (y > 60 && !hd.classList.contains("mini")) { hd.classList.add("mini"); fixBar(); }
   else if (y < 8 && hd.classList.contains("mini")) { hd.classList.remove("mini"); fixBar(); }
+  $("totop").hidden = y < 1200;
 }, { passive: true });
+$("totop").addEventListener("click", () => {
+  scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  $("hd").focus({ preventScroll: true });
+});
+
+// 打開同事分享的連結（網址已指定公司／服務）時，手機直接捲到結果，不用自己向下找
+let jumpPending = false;
+function jumpToResult() {
+  if (!jumpPending) return;
+  const ready = view === "svc" ? svcCo && svcName : view === "login" ? loginCo : view === "faq" ? faqCo : view === "int" && INT && intMode === "svc" && intSCo && intSvc;
+  if (!ready) return;
+  jumpPending = false;
+  const step = [...document.querySelectorAll(`#${view} .step`)].pop();
+  if (!step || innerWidth >= 900) return;
+  $("hd").classList.add("mini"); fixBar();   // 先收起標題再捲動，畫面才不會跳
+  step.scrollIntoView({ block: "start" });
+}
 
 Promise.all([
   fetch("forms.json", { cache: "no-store" }).then(r => r.json()),
@@ -1103,10 +1166,12 @@ Promise.all([
   const bad = (d.sources || []).filter(s => !s.ok && !handOk(s.company));
   if (bad.length) $("warn").innerHTML = `<div class="warn">${IC.warn}<span>${bad.map(s => esc(s.name)).join("、")} 最近一次更新失敗，顯示的可能不是最新版本，請以官網為準。</span></div>`;
   showChecked(d.generated_at);
-  if (!applyHash()) setView(Object.keys(SVC.map).length ? "svc" : "all", true);
+  jumpPending = applyHash();
+  if (!jumpPending) setView(Object.keys(SVC.map).length ? "svc" : "all", true);
   syncHash(true);
   showInstall();
-  intRestore().then(() => { if (view === "int") renderInt(); });
+  jumpToResult();
+  intRestore().then(() => { if (view === "int") { renderInt(); jumpToResult(); } });
 }).catch(() => { $("meta").textContent = "載入失敗，請檢查網路後重新整理"; });
 
 // 上次檢查官網的時間（每天自動檢查一次；就算表格沒變，時間也會更新）
@@ -1155,12 +1220,12 @@ function showInstall(force) {
   if (standalone()) return;
   if (!force && (store.get("instHide") || innerWidth >= 900)) return;
   const how = installEvt
-    ? `按下面「安裝」，以後在手機主畫面一按就開，好像 App 一樣。<div class="row"><button class="btn primary" data-instgo>安裝到手機</button></div>`
+    ? `按下面「安裝到手機」，以後在手機主畫面按一下即可開啟，像 App 一樣。<div class="row"><button class="btn primary" data-instgo>安裝到手機</button></div>`
     : isIOS
-    ? `用 <b style="display:inline">Safari</b> 開本網站，按底部的「分享」${SHARE_IC.replace('class="i"', 'class="i" style="width:16px;height:16px;vertical-align:-3px"')}，向下捲，揀「加至主畫面」。`
+    ? `用 <b style="display:inline">Safari</b> 開啟本網站，按底部的「分享」${SHARE_IC.replace('class="i"', 'class="i" style="width:16px;height:16px;vertical-align:-3px"')}，向下捲，選擇「加至主畫面」。`
     : innerWidth >= 900
-    ? `用 Chrome 或 Edge 開本網站，按網址列右邊的「安裝」圖示。`
-    : `按瀏覽器右上角「⋮」選單，揀「加到主畫面」或「安裝應用程式」。`;
+    ? `用 Chrome 或 Edge 開啟本網站，按網址列右邊的「安裝」圖示。`
+    : `按瀏覽器右上角「⋮」選單，選擇「加到主畫面」或「安裝應用程式」。`;
   $("inst").innerHTML = `<div class="inst">${IC.phone}<div class="t"><b>加到手機主畫面</b>${how}</div>` +
     `<button class="x" data-insthide aria-label="不再顯示" title="不再顯示">${svg('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div>`;
   $("inst").hidden = false;
