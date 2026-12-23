@@ -1,6 +1,6 @@
 // Telegram 查表格機器人（Cloudflare Worker）
 // 同事在群組打「@Habi_I_bot 友邦 理賠」，機器人回覆對應的表格連結。
-// 資料直接讀網站上的 forms.json / services.json，所以每天跟著網站一起更新，不用另外維護。
+// 資料直接讀網站上的 forms.json / services.json / variants.json，所以每天跟著網站一起更新，不用另外維護。
 // 需要的設定：Cloudflare 上的密碼 TELEGRAM_BOT_TOKEN（由使用者自己輸入，不在程式碼裡）。
 
 const SITE = "https://miyamori0525.github.io/insurance-forms/";
@@ -83,14 +83,50 @@ function parse(text) {
 }
 
 function line(f, showCo, note) {
-  return `• ${showCo ? `[${esc(coShort(f.company))}] ` : ""}<a href="${esc(f.url)}">${esc(f.title)}</a>${note ? `（${esc(note)}）` : ""}`;
+  return `• ${showCo ? `[${esc(coShort(f.company))}] ` : ""}<a href="${esc(f.url)}">${esc(f.title)}</a>${note ? `（${esc(note)}）` : ""}${f.diff ? `\n　↳ ${esc(f.diff)}` : ""}`;
 }
+
+// 同名表格（與網站 index.html 的 mergeSame／varOf 一致）：
+// 完全相同的檔案只留一份；名稱一樣但內容不同的，在 f.diff 寫明分別
+function prepare(data, svcs, vars) {
+  const used = new Set(Object.values(svcs.map).flatMap(m => Object.values(m)).flat().map(([id]) => id));
+  const keep = {}, alias = {}, same = {};
+  for (const f of data.forms) {
+    if (!f.sha256) continue;
+    const k = [f.company, f.title, f.category, f.sha256].join("｜"), o = keep[k];
+    if (!o) { keep[k] = f; continue; }
+    const [a, b] = used.has(f.id) && !used.has(o.id) ? [f, o] : [o, f];
+    keep[k] = a; alias[b.id] = a.id;
+    for (const x in alias) if (alias[x] === b.id) alias[x] = a.id;
+  }
+  const forms = data.forms.filter(f => !alias[f.id]).map(f => ({ ...f }));
+  const map = {};
+  for (const [co, m] of Object.entries(svcs.map)) {
+    map[co] = {};
+    for (const [name, items] of Object.entries(m)) {
+      const seen = new Set();
+      map[co][name] = items.map(([id, ...x]) => [alias[id] || id, ...x]).filter(([id]) => !seen.has(id) && seen.add(id));
+    }
+  }
+  for (const f of forms) (same[f.company + "｜" + f.title] ??= []).push(f);
+  for (const g of Object.values(same)) {
+    if (g.length < 2) continue;
+    for (const f of g) {
+      const v = (vars.forms || {})[f.id];
+      let name = f.filename || ""; try { name = decodeURIComponent(name); } catch (e) {}
+      f.diff = v && (!v.sha || (f.sha256 || "").startsWith(v.sha)) ? v.note
+        : g.filter(x => x.category === f.category).length === 1 ? `官網「${f.category}」分類` : "檔案：" + name;
+    }
+  }
+  return { data: { ...data, forms }, svcs: { ...svcs, map } };
+}
+const hay = f => norm(f.title + " " + (f.diff || ""));
 
 function claimForms(data, co, words) {
   const alt = x => CLAIM_SYN[x] || [x];
   const main = f => /申請|索償|賠償|索賠/.test(f.title) ? 0 : 1;   // 主要申請表排前面
   return data.forms.filter(f => f.company === co && f.category === "賠償")
-    .filter(f => words.every(x => alt(x).some(y => norm(f.title).includes(norm(y)))))
+    .filter(f => words.every(x => alt(x).some(y => hay(f).includes(norm(y)))))
     .map((f, i) => [f, i]).sort((a, b) => main(a[0]) - main(b[0]) || a[1] - b[1]).map(([f]) => f);
 }
 
@@ -148,7 +184,7 @@ function answer(text, data, svcs) {
   // 關鍵字搜尋（服務名稱也當作關鍵字一起找）
   const kw = svc ? [...words, ...SERVICES.find(s => s[0] === svc)[1].slice(-1)] : words;
   const list = data.forms.filter(f => !co || f.company === co)
-    .filter(f => kw.every(w => termsFor(norm(w)).some(t => norm(f.title).includes(norm(t)))));
+    .filter(f => kw.every(w => termsFor(norm(w)).some(t => hay(f).includes(norm(t)))));
   const label = `${co ? coShort(co) + " " : ""}${kw.join(" ")}`;
   if (!list.length) return `找不到符合「${esc(label)}」的表格，換個關鍵字試試。\n\n${HELP}`;
   out.push(`🔎 <b>${esc(label)}</b>　共 ${list.length} 份`);
@@ -163,8 +199,9 @@ let cache = { at: 0 };
 async function loadData() {
   if (Date.now() - cache.at < 600000) return cache;
   const get = p => fetch(SITE + p, { cf: { cacheTtl: 600, cacheEverything: true } }).then(r => { if (!r.ok) throw new Error(p + " " + r.status); return r.json(); });
-  const [data, svcs] = await Promise.all([get("forms.json"), get("services.json")]);
-  cache = { at: Date.now(), data, svcs };
+  const [data, svcs, vars] = await Promise.all([get("forms.json"), get("services.json"),
+    get("variants.json").catch(() => ({}))]);   // 說明檔讀不到時照常回覆，只是改用分類或檔案名稱
+  cache = { at: Date.now(), ...prepare(data, svcs, vars) };
   return cache;
 }
 
@@ -235,4 +272,4 @@ export default {
   },
 };
 
-export { answer, parse };   // 給本機測試用
+export { answer, parse, prepare };   // 給本機測試用
