@@ -130,7 +130,7 @@
   .pick.on { background:var(--pri); border-color:var(--pri); color:var(--pri-ink); box-shadow:0 0 0 3px color-mix(in srgb, var(--gold) 35%, transparent), var(--shadow-up); }
   .mono { width:36px; height:36px; border-radius:11px; display:grid; place-items:center; flex:0 0 auto; font-family:var(--serif); font-weight:700;
           font-size:17px; color:hsl(var(--h) 38% 32%); background:hsl(var(--h) 45% 92%); }
-  .pick.on .mono { background:rgba(255,255,255,.14); color:#fff; }
+  .pick.on .mono { background:rgba(255,255,255,.14); color:var(--pri-ink); }
   .mono { position:relative; overflow:hidden; box-shadow:0 0 0 1px var(--line); }
   .mono img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#fff; }
   .pick.on .mono { box-shadow:0 0 0 2px rgba(255,255,255,.55); }
@@ -193,12 +193,6 @@
   #ch { margin:-2px 4px 12px; }
   .empty { text-align:center; color:var(--muted); padding:48px 0; }
   .ph { display:none; }
-  @media (prefers-reduced-motion: no-preference) {
-    .svc-right > .card, .svc-right > .none { animation:rise .28s ease both; }
-    .svc-right > .card:nth-of-type(2) { animation-delay:.04s; } .svc-right > .card:nth-of-type(3) { animation-delay:.08s; }
-    .svc-right > .card:nth-of-type(4) { animation-delay:.12s; } .svc-right > .card:nth-of-type(5) { animation-delay:.16s; }
-  }
-  @keyframes rise { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
 
   /* ===== 手機：往下滑收起標題 ===== */
   @media (max-width: 899px) {
@@ -375,6 +369,85 @@
     .chip { min-width:44px; }
     .qa .ans-f a.src { min-height:44px; padding:0 8px 0 0; }
     .need small a { display:inline-block; padding:13px 6px; margin:-13px -6px; }
+  }
+  /* ===== 視覺加強（2026-12-29）：深藍實心只用在「目前選取」，內容比按鈕搶眼 ===== */
+  .step { min-height:38px; margin:16px 2px 8px; }
+  .tab { color:rgba(255,255,255,.74); }
+  .pick { padding:9px 12px; }
+  .pick.svc { padding:8px 11px; }
+  .nm .top { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; column-gap:6px; }
+  .nm:has(.top) { flex:1; }
+  .nm .cnt { font-size:12.5px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .pick.on .cnt { color:color-mix(in srgb, var(--pri-ink) 78%, transparent); }
+  .pick.on small { color:color-mix(in srgb, var(--pri-ink) 78%, transparent); }
+  .card .btn.primary { background:var(--gold-soft); border-color:color-mix(in srgb, var(--gold) 45%, var(--paper)); color:var(--pri); }
+  .card .btn.primary:focus-visible, .card .btn.primary:active { background:var(--pri); border-color:var(--pri); color:var(--pri-ink); filter:none; }
+  @media (hover: hover) { .card:hover .btn.primary { background:var(--pri); border-color:var(--pri); color:var(--pri-ink); } }
+  .sub { font-variant-numeric:tabular-nums; }
+  .group .n { font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .meta { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; font-variant-numeric:tabular-nums; }
+  .meta b { font-size:17px; font-weight:700; color:var(--ink); }
+  .meta span + span { padding-left:12px; border-left:1px solid var(--line-2); }
+  .note, .fq-src { border-left:0; border-radius:8px; padding:6px 10px; background:var(--bg); }
+  .fq-src { background:var(--gold-soft); }
+  .need { padding:12px 16px; }
+  .qa summary { align-items:center; }
+  .qa summary .chev { width:28px; height:28px; padding:5px; margin:-3px 0; border-radius:50%; background:var(--bg); color:var(--ink-2); }
+  .qa[open] summary { font-weight:700; }
+  .qa[open] summary .chev { background:var(--pri); color:var(--pri-ink); }
+  .int-lock { padding:26px 24px; }
+  .int-lock > .ico { width:48px; height:48px; border-radius:14px; margin-bottom:14px; }
+  .int-lock > .ico svg.i { width:24px; height:24px; }
+  .int-lock h3 { margin-top:0; }
+  /* 手機：名稱用整行寬度，按鈕排在下面一行 */
+  @media (max-width: 599px) {
+    .card { flex-wrap:wrap; gap:10px; }
+    .card .txt { flex:1 1 100%; }
+    .btns { flex:1 1 100%; width:100%; flex-direction:row; gap:8px; }
+    .btns > .btn { flex:1; }
+    .acts { flex:0 0 auto; gap:8px; }
+    .acts .btn { padding:7px 14px; }
+    .acts .fav { flex:0 0 44px; padding:0; }
+    .pick.svc { padding:8px 9px; gap:8px; font-size:15px; }
+    .pick.svc .ico { width:32px; height:32px; }
+  }
+  @media (min-width: 900px) {
+    .tab { font-size:14px; }
+    .meta { margin-left:auto; }
+    .ph { margin-top:62px; }
+  }
+  /* 寬螢幕：服務結果的三個按鈕排成一行，同一畫面看到更多表格；需附文件分兩欄 */
+  @media (min-width: 1200px) {
+    .svc-right .card { padding:12px 14px; }
+    .svc-right .btns { flex-direction:row; width:auto; align-items:center; }
+    .svc-right .btns > .btn { min-width:68px; }
+    .svc-right .acts .btn { padding:8px 11px; }
+    .svc-right .acts .fav { flex-basis:38px; padding:8px 0; }
+    .svc-right .need ul { display:grid; grid-template-columns:1fr 1fr; column-gap:32px; }
+  }
+  /* ===== 動態：只說明「什麼變了」，全站共用一條曲線 ===== */
+  :root { --e-out:cubic-bezier(.16, 1, .3, 1); }
+  .btn:active { transition-duration:.06s; }
+  .tab::after { transition:none; }
+  .seg { isolation:isolate; }
+  .st { position:relative; }
+  .st.on { background:none; box-shadow:none; }
+  .st.on::before { content:""; position:absolute; inset:0; z-index:-1; border-radius:9px; transform-origin:0 50%; background:var(--pri); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  .meta b { display:inline-block; }
+  @supports (interpolate-size:allow-keywords) {
+    .qa { interpolate-size:allow-keywords; }
+    .qa::details-content { block-size:0; overflow:clip; transition:block-size .2s var(--e-out), content-visibility .2s allow-discrete; }
+    .qa[open]::details-content { block-size:auto; transition-duration:.28s; }
+  }
+  .btn.busy { position:relative; color:transparent !important; }
+  .btn.busy::after { content:""; position:absolute; inset:0; margin:auto; width:16px; height:16px; border-radius:50%; border:2px solid var(--gold);
+                     border-top-color:transparent; animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(1turn); } }
+  .totop { transition:opacity .2s, transform .2s var(--e-out); }
+  @starting-style { .totop { opacity:0; transform:translateY(8px); } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after, .qa::details-content { transition:none !important; animation:none !important; }
+    .btn.busy::after { border-style:dotted; }
   }
 </style>
 </head>
@@ -670,7 +743,7 @@ function renderSvc() {
     cos.map(c => {
       const [zh, en] = splitName(coName(c)), n = DATA.forms.filter(f => f.company === c).length;
       return `<button class="pick ${c === svcCo ? "on" : ""}" aria-pressed="${c === svcCo}" data-svcco="${esc(c)}"><span class="mono" style="--h:${hueOf(c)}">${esc([...zh][0] || "")}<img src="logos/${esc(c)}.png?v=${LOGO_V}" alt="" onerror="this.remove()"></span>` +
-        `<span class="nm"><b>${esc(zh)}</b><small>${esc([en, n ? n + " 份" : ""].filter(Boolean).join("・"))}</small></span></button>`;
+        `<span class="nm"><span class="top"><b>${esc(zh)}</b>${n ? `<span class="cnt">${n} 份</span>` : ""}</span><small>${esc(en)}</small></span></button>`;
     }).join("") + `</div>`;
   if (svcCo) {
     html += `<h2 class="step"><span class="num">2</span>選擇服務</h2><div class="grid">` +
@@ -838,7 +911,7 @@ const intCoName = c => INT_CO_NAMES[c] || ((DATA.sources || []).find(s => s.comp
 const intSize = n => n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
 function renderInt() {
   if (!INT) {
-    $("int").innerHTML = `<div class="lg int-lock"><h3>內部文件・只供團隊使用</h3>
+    $("int").innerHTML = `<div class="lg int-lock"><span class="ico">${svg('<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>')}</span><h3>內部文件・只供團隊使用</h3>
       <p class="int-p">請輸入團隊共用密碼。密碼只在你的手機或電腦上使用，不會傳送出去；輸入一次之後會記住。</p>
       <form id="intf"><input id="intpw" type="password" autocomplete="current-password" placeholder="共用密碼" aria-label="共用密碼"${intBusy ? " disabled" : ""}>
       <button class="btn primary" type="submit"${intBusy ? " disabled" : ""}>${intBusy ? "解鎖中…" : "解鎖"}</button></form>
@@ -870,7 +943,7 @@ function renderInt() {
     cos.map(c => {
       const [zh, en] = splitName(intCoName(c)), n = INT.files.filter(f => f.co === c).length;
       return `<button class="pick ${c === intSCo ? "on" : ""}" aria-pressed="${c === intSCo}" data-intsco="${esc(c)}"><span class="mono" style="--h:${hueOf(c)}">${esc([...zh][0] || "")}<img src="logos/${esc(c)}.png?v=${LOGO_V}" alt="" onerror="this.remove()"></span>` +
-        `<span class="nm"><b>${esc(zh)}</b><small>${esc([en, n + " 份"].filter(Boolean).join("・"))}</small></span></button>`;
+        `<span class="nm"><span class="top"><b>${esc(zh)}</b><span class="cnt">${n} 份</span></span><small>${esc(en)}</small></span></button>`;
     }).join("") + `</div>`;
   if (intSCo) {
     const inCo = INT.files.filter(f => f.co === intSCo);
@@ -945,6 +1018,7 @@ async function intFile(id, save) {
   const viewable = /^(application\/pdf|image\/)/.test(f.type);
   const w = !save && viewable ? window.open("", "_blank") : null;   // 要在按下的一刻開新視窗，否則會被瀏覽器擋
   toast("解密中…");
+  const btn = pressed; if (btn) { btn.classList.add("busy"); btn.setAttribute("aria-busy", "true"); }
   try {
     // 加密檔放在 Cloudflare R2（GitHub Pages 只有 1 GB）；連不上時退回舊位置
     const name = `f/${encodeURIComponent(id)}.bin`;
@@ -958,7 +1032,7 @@ async function intFile(id, save) {
   } catch (e) {
     if (w) w.close();
     toast(e.name === "OperationError" ? "文件已更新，請重新整理頁面" : "開啟失敗，請檢查網絡");
-  }
+  } finally { if (btn) { btn.classList.remove("busy"); btn.removeAttribute("aria-busy"); } }
 }
 
 // ===== 網址：每一頁有自己的連結（可傳給同事），手機返回鍵會返回上一步 =====
@@ -1031,19 +1105,22 @@ function render() {
 
   let html = (!words.length && !recentOnly) ? favBlock(company === "全部" ? "" : company) : "", last = "";
   if (html) html = `<div class="favs">${html}</div>`;
+  const cnt = {};
+  for (const f of rows) { const k = f.company_name + "｜" + f.category; cnt[k] = (cnt[k] || 0) + 1; }
   for (const f of rows) {
     const g = recentOnly ? "" : f.company_name + "｜" + f.category;
-    if (g && g !== last) { html += `<h3 class="group"><b>${esc(f.company_name)}</b><span>${esc(f.category)}</span></h3>`; last = g; }
+    if (g && g !== last) { html += `<h3 class="group"><b>${esc(f.company_name)}</b><span>${esc(f.category)}</span><span class="n">${cnt[g]} 份</span></h3>`; last = g; }
     html += card(f, recentOnly ? `<span class="co">${esc(f.company_name)}</span>` : "");
   }
   $("list").innerHTML = html || `<div class="empty">找不到符合的表格</div>`;
-  $("meta").textContent = `共 ${rows.length} 份・最後檢查：${DATA.generated_at || "—"}`;
+  $("meta").innerHTML = `<span>共 <b>${rows.length}</b> 份</span><span>最後檢查：${esc(DATA.generated_at || "—")}</span>`;
 }
 
 // 分享：附上公司和表格名稱，方便直接貼給客戶
 // 直接開 Telegram 選聊天對象；同時把內容複製起來，萬一 Telegram 沒開成也能自己貼上
 async function shareText(title, text) {
-  try { await navigator.clipboard.writeText(text); } catch (e) {}
+  const b = pressed;
+  try { await navigator.clipboard.writeText(text); tick(b); } catch (e) {}
   window.open("https://t.me/share/url?url=" + encodeURIComponent(text), "_blank", "noopener");
   toast("正在開啟 Telegram（內容也已複製）");
 }
@@ -1076,15 +1153,69 @@ function focusKeeper() {
     (same[n] || same[0] || $("main")).focus({ preventScroll: true });
   };
 }
+// ===== 動態：按下前記住位置，重繪後從舊位置滑到新位置；剛開網頁、打字搜尋時都不播放 =====
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const scrollHow = () => calm.matches ? "auto" : "smooth";
+const EASE = "cubic-bezier(.16, 1, .3, 1)";
+const move = (el, frames, ms, more) => { if (el && el.animate && !calm.matches) el.animate(frames, { duration: ms, easing: EASE, ...more }); };
+// 畫面內的都要一起出現，否則上面還沒顯示、下面已經在，中間會空一塊
+const rise = els => [...els].slice(0, 40).filter(el => el.getBoundingClientRect().top < innerHeight).forEach((el, i) =>
+  move(el, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], 240, { delay: Math.min(i, 7) * 14, fill: "backwards" }));
+const SLIDES = [".tabs .tab.on", "#subnav .st.on", ".int-seg .st.on"];
+const picked = () => new Set([...document.querySelectorAll(".pick.on, .chip.on")].filter(x => x.offsetWidth).map(x => x.outerHTML.match(/data-[a-z]+(="[^"]*")?/g).join()));
+function motionSnap() {
+  return { view, svcCo, right: [svcCo, svcName, loginCo, faqCo, intSCo, intSvc].join("|"), cat: faqCat, list: [company, recentOnly, intCo, intMode].join("|"),
+    n: $("meta").querySelector("b")?.textContent, on: picked(),
+    pos: SLIDES.map(q => { const x = document.querySelector(q); return x && x.offsetWidth ? { l: x.offsetLeft, w: x.offsetWidth } : null; }) };
+}
+function motionPlay(was) {
+  if (calm.matches) return;
+  const now = motionSnap(), root = $(view === "all" ? "list" : view);
+  SLIDES.forEach((q, i) => {
+    const a = was.pos[i], b = now.pos[i], el = document.querySelector(q);
+    if (!a || !b || a.l === b.l) return;
+    if (!i) { move(el, [{ transform: `translateX(calc(-50% + ${a.l + a.w / 2 - b.l - b.w / 2}px))` }, { transform: "translateX(-50%)" }], 280, { pseudoElement: "::after" }); return; }
+    move(el, [{ transform: `translateX(${a.l - b.l}px) scaleX(${a.w / b.w})` }, { transform: "none" }], 280, { pseudoElement: "::before" });
+    move(el, [{ color: getComputedStyle(document.body).color }, {}], 100, { delay: 50, fill: "backwards", easing: "linear" });   // 底色快到了，字色才換
+  });
+  const same = was.view === now.view;
+  if (same) document.querySelectorAll(".pick.on, .chip.on").forEach(x => {
+    if (x.offsetWidth && !was.on.has(x.outerHTML.match(/data-[a-z]+(="[^"]*")?/g).join()))
+      move(x, [{ backgroundColor: "color-mix(in srgb, var(--pri) 72%, var(--paper))" }, {}], 200, { easing: "ease-out" });
+  });
+  if (!same || was.list !== now.list) rise(view === "all" ? root.children : view === "int" ? root.querySelectorAll("#il > *, .svc-right > *") : root.querySelectorAll(".svc-right > *"));
+  else if (was.right !== now.right) {
+    if (!was.svcCo && svcCo && view === "svc") rise([...root.querySelectorAll(".svc-left > *")].slice(2));
+    rise([...root.querySelectorAll(".svc-right > *")].flatMap(x => x.id === "si" || x.id === "isl" ? [...x.children] : [x]));
+  } else if (was.cat !== now.cat) rise($("fql").children);
+  if (was.n !== now.n && view === "all") move($("meta").querySelector("b"), [{ opacity: 0, transform: "translateY(45%)" }, { opacity: 1, transform: "none" }], 260);
+}
+// 分享內容已複製：按鈕上的圖示原地換成打勾，寬度不變
+let pressed = null;
+function tick(b) {
+  const old = b && b.querySelector("svg"); if (!old || b.dataset.ok) return;
+  const ok = document.createElement("template"); ok.innerHTML = svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>');
+  const mark = ok.content.firstChild; b.dataset.ok = "1"; old.replaceWith(mark);
+  move(mark, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "none" }], 200);
+  setTimeout(() => { mark.replaceWith(old); delete b.dataset.ok; }, 1600);
+}
 document.addEventListener("click", e => {
-  const refocus = focusKeeper();
+  const refocus = focusKeeper(), was = motionSnap();
+  pressed = e.target.closest("button");
   const c = e.target.closest("[data-co]"), r = e.target.closest("[data-recent]"), s = e.target.closest("[data-share]");
   if (c) { company = c.dataset.co; const x = $("bar").scrollLeft; renderBar(); $("bar").scrollLeft = x; render(); syncHash(); scrollTo(0, 0); }
   if (r) { recentOnly = !recentOnly; renderBar(); render(); scrollTo(0, 0); }
   if (s) shareOne(s.dataset.share);
   if (e.target.closest("[data-shareall]")) shareAll();
   const fv = e.target.closest("[data-fav]");
-  if (fv) { toggleFav(fv.dataset.fav); rerender(); }
+  if (fv) {
+    // 「我的常用」在最上面，增減時會把清單推走：捲動中的話，讓剛才按的那張卡片留在原位
+    const same = () => [...document.querySelectorAll(`[data-fav="${CSS.escape(fv.dataset.fav)}"]`)], inFavs = fv.closest(".favs"), y = fv.getBoundingClientRect().top, far = scrollY > 120;
+    toggleFav(fv.dataset.fav); rerender();
+    const star = same().pop();
+    if (star && far && !inFavs) scrollBy({ top: star.getBoundingClientRect().top - y, behavior: "instant" });
+    if (star && isFav(fv.dataset.fav)) move(star.querySelector("svg"), [{ transform: "scale(.6)" }, { transform: "none" }], 260);
+  }
   const uf = e.target.closest("[data-unfav]");
   if (uf) { FAVS = FAVS.filter(x => x !== uf.dataset.unfav); delete FAV_META[uf.dataset.unfav]; saveFavs(); toast("已從常用移除"); rerender(); }
   const ff = e.target.closest("[data-findfav]");
@@ -1100,14 +1231,14 @@ document.addEventListener("click", e => {
   if (lc) {
     loginCo = lc.dataset.loginco; store.set("loginCo", loginCo); renderLogin(); syncHash();
     const step = [...document.querySelectorAll("#login .step")].pop();
-    if (step && innerWidth < 900) step.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (step && innerWidth < 900) step.scrollIntoView({ behavior: scrollHow(), block: "start" });
   }
   if (e.target.closest("[data-sharelogin]")) shareLogin();
   const fc = e.target.closest("[data-faqco]");
   if (fc) {
     faqCo = fc.dataset.faqco; faqCat = "全部"; faqQ = ""; store.set("faqCo", faqCo); renderFaq(); syncHash();
     const step = [...document.querySelectorAll("#faq .step")].pop();
-    if (step && innerWidth < 900) step.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (step && innerWidth < 900) step.scrollIntoView({ behavior: scrollHow(), block: "start" });
   }
   const fk = e.target.closest("[data-faqcat]");
   if (fk) { faqCat = fk.dataset.faqcat; document.querySelectorAll("[data-faqcat]").forEach(b => { b.classList.toggle("on", b === fk); b.setAttribute("aria-pressed", b === fk); }); $("fql").innerHTML = faqList(); }
@@ -1123,7 +1254,7 @@ document.addEventListener("click", e => {
   if (isv) {
     intSvc = isv.dataset.intsvc; intSQ = ""; renderInt(); syncHash();
     const step = [...document.querySelectorAll("#int .step")].pop();
-    if (step && innerWidth < 900) step.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (step && innerWidth < 900) step.scrollIntoView({ behavior: scrollHow(), block: "start" });
   }
   if (e.target.closest("[data-intlock]")) intLock();
   const ish = e.target.closest("[data-intshare]");
@@ -1137,10 +1268,11 @@ document.addEventListener("click", e => {
   if (sv) {
     svcName = sv.dataset.svc; store.set("svcName", svcName); renderSvc(); syncHash();
     const step = [...document.querySelectorAll(".step")].pop();
-    if (step && innerWidth < 900) step.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (step && innerWidth < 900) step.scrollIntoView({ behavior: scrollHow(), block: "start" });
   }
   refocus();
   fitLeft();
+  motionPlay(was);
 });
 document.addEventListener("input", e => {
   if (e.target.id === "fq") { faqQ = e.target.value; $("fql").innerHTML = faqList(); return; }
